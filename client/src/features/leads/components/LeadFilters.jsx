@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { PROSPECT_STATUS } from '../../../shared/utils/constants';
+
+export function LeadFilters({ filters, onChange }) {
+  const [local, setLocal] = useState(filters);
+
+  function handleChange(key, value) {
+    const updated = { ...local, [key]: value || undefined };
+    setLocal(updated);
+    onChange(updated);
+  }
+
+  return (
+    <div className="flex flex-wrap gap-3 items-center">
+      <input
+        type="text"
+        placeholder="Buscar nombre, negocio o teléfono..."
+        value={local.search || ''}
+        onChange={e => handleChange('search', e.target.value)}
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none w-64"
+      />
+      <select
+        value={local.status || ''}
+        onChange={e => handleChange('status', e.target.value)}
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+      >
+        <option value="">Todos los estados</option>
+        {Object.values(PROSPECT_STATUS).map(s => (
+          <option key={s} value={s}>{s}</option>
+        ))}
+      </select>
+      <select
+        value={local.source || ''}
+        onChange={e => handleChange('source', e.target.value)}
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+      >
+        <option value="">Todas las fuentes</option>
+        <option value="google_maps">Google Maps</option>
+        <option value="linkedin">LinkedIn</option>
+      </select>
+    </div>
+  );
+}

@@ -1,0 +1,35 @@
+import api from '../../../shared/services/api';
+
+export async function getCampaigns() {
+  const { data } = await api.get('/campaigns');
+  return data;
+}
+
+export async function getCampaign(id) {
+  const { data } = await api.get(`/campaigns/${id}`);
+  return data;
+}
+
+export async function createCampaign(campaign) {
+  const { data } = await api.post('/campaigns', campaign);
+  return data;
+}
+
+export async function updateCampaign(id, updates) {
+  const { data } = await api.put(`/campaigns/${id}`, updates);
+  return data;
+}
+
+export async function deleteCampaign(id) {
+  await api.delete(`/campaigns/${id}`);
+}
+
+export async function updateCampaignStatus(id, status) {
+  const { data } = await api.patch(`/campaigns/${id}/status`, { status });
+  return data;
+}
+
+export async function runScraping(campaignId, actor = 'google-maps') {
+  const { data } = await api.post(`/scraping/${actor}/${campaignId}`);
+  return data;
+}
