@@ -21,7 +21,9 @@ export class AIController {
       const { prospectIds, template, tone } = req.body;
       const settings = await settingsRepo.get();
       const aiService = new AIService(settings.openai_api_key);
+
       const results = await aiService.generateBulkMessages(prospectIds, template, tone);
+
       res.json(results);
     } catch (error) {
       next(error);

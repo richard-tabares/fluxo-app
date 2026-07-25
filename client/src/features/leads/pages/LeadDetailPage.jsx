@@ -1,25 +1,31 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useLeadDetail, updateLeadStatus } from '../hooks/useLeads';
+import { useLeadDetail } from '../hooks/useLeads';
+import { useLeadStore } from '../stores/leadStore';
+import { useUIStore } from '../../../shared/stores/uiStore';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Button } from '../../../shared/components/Button';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
-import { PROSPECT_STATUS_LABELS, SOURCE_LABELS, PROSPECT_STATUS } from '../../../shared/utils/constants';
+import { PROSPECT_STATUS_LABELS, SOURCE_LABELS } from '../../../shared/utils/constants';
 import { formatDate } from '../../../shared/utils/formatters';
 
 export function LeadDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { lead, loading } = useLeadDetail(id);
+  const { lead, loading, setLead } = useLeadDetail(id);
+  const updateStatus = useLeadStore((s) => s.updateStatus);
+  const addToast = useUIStore((s) => s.addToast);
 
   if (loading) return <LoadingSpinner />;
   if (!lead) return <p className="text-gray-500">Lead no encontrado</p>;
 
   async function handleStatusChange(status) {
     try {
-      await updateLeadStatus(id, status);
-      window.location.reload();
+      setLead({ ...lead, status });
+      await updateStatus(id, status);
+      addToast(`Estado cambiado a "${status}"`, 'success');
     } catch (err) {
-      alert('Error: ' + err.message);
+      setLead({ ...lead, status: lead.status });
+      addToast('Error al cambiar estado: ' + err.message, 'error');
     }
   }
 

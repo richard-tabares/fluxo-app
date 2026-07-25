@@ -1,46 +1,31 @@
-import { useState, useEffect } from 'react';
-import { getCampaigns, getCampaign, createCampaign, updateCampaign, deleteCampaign, updateCampaignStatus, runScraping } from '../services/campaignService';
+import { useEffect } from 'react';
+import { useCampaignStore } from '../stores/campaignStore';
+import { runScraping, updateCampaignStatus, deleteCampaign, createCampaign, updateCampaign } from '../services/campaignService';
 
 export function useCampaigns() {
-  const [campaigns, setCampaigns] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const campaigns = useCampaignStore((s) => s.campaigns);
+  const loading = useCampaignStore((s) => s.loading);
+  const fetchCampaigns = useCampaignStore((s) => s.fetchCampaigns);
 
-  async function load() {
-    try {
-      const data = await getCampaigns();
-      setCampaigns(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (campaigns.length === 0) {
+      fetchCampaigns();
     }
-  }
+  }, [campaigns.length, fetchCampaigns]);
 
-  useEffect(() => { load(); }, []);
-
-  return { campaigns, loading, refresh: load };
+  return { campaigns, loading, refresh: fetchCampaigns };
 }
 
 export function useCampaignDetail(id) {
-  const [campaign, setCampaign] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const campaignDetail = useCampaignStore((s) => s.campaignDetail);
+  const loading = useCampaignStore((s) => s.loading);
+  const fetchById = useCampaignStore((s) => s.fetchById);
 
   useEffect(() => {
-    if (!id) return;
-    async function load() {
-      try {
-        const data = await getCampaign(id);
-        setCampaign(data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, [id]);
+    if (id) fetchById(id);
+  }, [id, fetchById]);
 
-  return { campaign, loading, setCampaign };
+  return { campaign: campaignDetail, loading };
 }
 
 export { createCampaign, updateCampaign, deleteCampaign, updateCampaignStatus, runScraping };

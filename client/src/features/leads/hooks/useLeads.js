@@ -1,47 +1,41 @@
-import { useState, useEffect } from 'react';
-import { getLeads, getLead, updateLead, updateLeadStatus, bulkUpdateLeads } from '../services/leadService';
+import { useState, useEffect, useCallback } from 'react';
+import { useLeadStore } from '../stores/leadStore';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 
 export function useLeads(filters = {}) {
-  const [leads, setLeads] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const leads = useLeadStore((s) => s.leads);
+  const loading = useLeadStore((s) => s.loading);
+  const setFilters = useLeadStore((s) => s.setFilters);
+  const fetchLeads = useLeadStore((s) => s.fetchLeads);
 
-  async function load() {
-    setLoading(true);
-    try {
-      const data = await getLeads(filters);
-      setLeads(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const debouncedFilters = useDebounce(filters, 300);
+  const filtersKey = JSON.stringify(debouncedFilters);
 
-  useEffect(() => { load(); }, [JSON.stringify(filters)]);
+  useEffect(() => {
+    setFilters(debouncedFilters);
+    fetchLeads(debouncedFilters);
+  }, [filtersKey, setFilters, fetchLeads, debouncedFilters]);
 
-  return { leads, loading, refresh: load };
+  const refresh = useCallback(() => fetchLeads(filters), [filters, fetchLeads]);
+
+  return { leads, loading, refresh };
 }
 
 export function useLeadDetail(id) {
   const [lead, setLead] = useState(null);
   const [loading, setLoading] = useState(true);
+  const fetchById = useLeadStore((s) => s.fetchById);
 
   useEffect(() => {
     if (!id) return;
-    async function load() {
-      try {
-        const data = await getLead(id);
-        setLead(data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, [id]);
+    setLoading(true);
+    fetchById(id)
+      .then(setLead)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, [id, fetchById]);
 
   return { lead, loading, setLead };
 }
 
-export { updateLead, updateLeadStatus, bulkUpdateLeads };
+export { updateLead, updateLeadStatus, bulkUpdateLeads, createLead } from '../services/leadService';

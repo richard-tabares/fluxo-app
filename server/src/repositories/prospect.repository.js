@@ -20,10 +20,28 @@ export class ProspectRepository {
   async findById(id) {
     const { data, error } = await supabaseAdmin
       .from('prospects')
-      .select('*, messages(*)')
+      .select('*, messages(count)')
       .eq('id', id)
       .single();
     if (error) throw error;
+    return data;
+  }
+
+  async findByIdWithMessages(id, limit = 50, offset = 0) {
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .select(`*, messages(*)`)
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+
+    if (data?.messages && data.messages.length > limit) {
+      data.messages = data.messages
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, limit);
+    }
+
     return data;
   }
 
@@ -53,7 +71,10 @@ export class ProspectRepository {
       .eq('id', id)
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw error;
+    }
     return data;
   }
 
@@ -68,11 +89,12 @@ export class ProspectRepository {
   }
 
   async delete(id) {
-    const { error } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from('prospects')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .select();
     if (error) throw error;
-    return true;
+    return data?.length > 0;
   }
 }

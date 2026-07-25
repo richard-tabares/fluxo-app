@@ -1,6 +1,6 @@
-const store = new Map();
-
 export const rateLimiter = ({ windowMs = 60000, max = 10, message = 'Demasiadas solicitudes' } = {}) => {
+  const store = new Map();
+
   return (req, res, next) => {
     const key = req.ip || req.headers['x-forwarded-for'];
     const now = Date.now();

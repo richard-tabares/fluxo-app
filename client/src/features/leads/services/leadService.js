@@ -1,5 +1,10 @@
 import api from '../../../shared/services/api';
 
+export async function createLead(data) {
+  const { data: created } = await api.post('/prospects', data);
+  return created;
+}
+
 export async function getLeads(params = {}) {
   const { data } = await api.get('/prospects', { params });
   return data;

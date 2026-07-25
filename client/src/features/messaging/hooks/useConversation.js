@@ -1,55 +1,27 @@
-import { useState, useEffect, useCallback } from 'react';
-import { getConversation, sendMessage } from '../services/messageService';
-import { supabase } from '../../../shared/services/supabase';
+import { useEffect, useCallback } from 'react';
+import { useConversationStore } from '../stores/conversationStore';
 
 export function useConversation(prospectId) {
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const conversations = useConversationStore((s) => s.conversations);
+  const loading = useConversationStore((s) => s.loading);
+  const fetchConversation = useConversationStore((s) => s.fetchConversation);
+  const subscribeToMessages = useConversationStore((s) => s.subscribeToMessages);
+  const unsubscribeFromMessages = useConversationStore((s) => s.unsubscribeFromMessages);
+  const sendMessage = useConversationStore((s) => s.send);
 
-  const load = useCallback(async () => {
-    if (!prospectId) return;
-    setLoading(true);
-    try {
-      const data = await getConversation(prospectId);
-      setMessages(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }, [prospectId]);
-
-  useEffect(() => { load(); }, [load]);
+  const messages = conversations[prospectId] || [];
 
   useEffect(() => {
-    if (!prospectId) return;
+    fetchConversation(prospectId);
+    subscribeToMessages(prospectId);
+    return () => unsubscribeFromMessages();
+  }, [prospectId, fetchConversation, subscribeToMessages, unsubscribeFromMessages]);
 
-    const channel = supabase
-      .channel(`messages:${prospectId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `prospect_id=eq.${prospectId}`,
-        },
-        (payload) => {
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === payload.new.id)) return prev;
-            return [...prev, payload.new];
-          });
-        },
-      )
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); };
-  }, [prospectId]);
-
-  async function send(content) {
+  const send = useCallback(async (content) => {
     await sendMessage(prospectId, content);
-    await load();
-  }
+  }, [prospectId, sendMessage]);
 
-  return { messages, loading, send, refresh: load };
+  const refresh = useCallback(() => fetchConversation(prospectId), [prospectId, fetchConversation]);
+
+  return { messages, loading, send, refresh };
 }

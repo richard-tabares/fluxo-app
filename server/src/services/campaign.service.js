@@ -23,17 +23,20 @@ export class CampaignService {
   }
 
   async update(id, data) {
-    await this.findById(id);
-    return campaignRepo.update(id, data);
+    const updated = await campaignRepo.update(id, data);
+    if (!updated) throw new Error('Campaña no encontrada');
+    return updated;
   }
 
   async delete(id) {
-    await this.findById(id);
-    return campaignRepo.delete(id);
+    const result = await campaignRepo.delete(id);
+    if (!result) throw new Error('Campaña no encontrada');
+    return result;
   }
 
   async updateStatus(id, status) {
-    await this.findById(id);
-    return campaignRepo.update(id, { status });
+    const updated = await campaignRepo.update(id, { status });
+    if (!updated) throw new Error('Campaña no encontrada');
+    return updated;
   }
 }

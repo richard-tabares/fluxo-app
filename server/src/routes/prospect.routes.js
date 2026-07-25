@@ -8,6 +8,7 @@ const controller = new ProspectController();
 
 router.use(authenticate);
 
+router.post('/', controller.create.bind(controller));
 router.get('/', controller.findAll.bind(controller));
 router.get('/stats', controller.getStats.bind(controller));
 router.get('/:id', controller.findById.bind(controller));

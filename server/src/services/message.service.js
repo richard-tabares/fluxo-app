@@ -3,15 +3,13 @@ import { ConversationRepository } from '../repositories/conversation.repository.
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { supabaseAdmin } from '../config/supabase.js';
 import { whatsappSessionService } from '../services/whatsapp.session.service.js';
-import { OpenAIIntegration } from '../integrations/openai.client.js';
-import { SettingsRepository } from '../repositories/settings.repository.js';
+import { addAIJob } from '../queues/index.js';
 import { MESSAGE_DIRECTION, MESSAGE_STATUS } from '../types/messageDirection.js';
 import { PROSPECT_STATUS } from '../types/prospectStatus.js';
 
 const messageRepo = new MessageRepository();
 const conversationRepo = new ConversationRepository();
 const prospectRepo = new ProspectRepository();
-const settingsRepo = new SettingsRepository();
 
 export class MessageService {
   async sendMessage(prospectId, content, sessionId = 'default') {
@@ -108,42 +106,12 @@ export class MessageService {
       last_contacted_at: new Date().toISOString(),
     });
 
-    let analysis = null;
-    try {
-      const settings = await settingsRepo.get();
-      const ai = new OpenAIIntegration(settings?.openai_api_key);
-      analysis = await ai.analyzeResponse(content);
+    addAIJob({
+      type: 'analyze-response',
+      data: { prospectId: prospect.id, messageContent: content },
+    }).catch((err) => console.error('[WhatsApp] Error queueing AI analysis:', err.message));
 
-      const existingConversation = await conversationRepo.findByProspectId(prospect.id);
-      if (existingConversation) {
-        await conversationRepo.update(existingConversation.id, {
-          summary: analysis.summary,
-          sentiment: analysis.sentiment,
-          intent: analysis.intent,
-          ai_analysis: analysis,
-        });
-      } else {
-        await conversationRepo.create({
-          prospect_id: prospect.id,
-          summary: analysis.summary,
-          sentiment: analysis.sentiment,
-          intent: analysis.intent,
-          ai_analysis: analysis,
-        });
-      }
-
-      if (analysis.suggested_next_action === 'mark_qualified') {
-        await prospectRepo.update(prospect.id, { status: PROSPECT_STATUS.QUALIFIED, score: analysis.score });
-      } else if (analysis.suggested_next_action === 'mark_lost') {
-        await prospectRepo.update(prospect.id, { status: PROSPECT_STATUS.LOST, score: analysis.score });
-      } else if (analysis.intent === 'more_info') {
-        await prospectRepo.update(prospect.id, { score: analysis.score });
-      }
-    } catch (aiError) {
-      console.error('AI analysis error:', aiError.message);
-    }
-
-    return { message, analysis, prospect };
+    return { message, analysis: null, prospect };
   }
 
   async getConversation(prospectId) {

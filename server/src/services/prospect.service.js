@@ -1,3 +1,4 @@
+import { supabaseAdmin } from '../config/supabase.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { PROSPECT_STATUS } from '../types/prospectStatus.js';
 
@@ -15,8 +16,9 @@ export class ProspectService {
   }
 
   async update(id, data) {
-    await this.findById(id);
-    return prospectRepo.update(id, data);
+    const updated = await prospectRepo.update(id, data);
+    if (!updated) throw new Error('Prospecto no encontrado');
+    return updated;
   }
 
   async bulkUpdate(ids, data) {
@@ -27,30 +29,47 @@ export class ProspectService {
     if (!Object.values(PROSPECT_STATUS).includes(status)) {
       throw new Error(`Estado inválido: ${status}`);
     }
-    await this.findById(id);
-    return prospectRepo.update(id, { status });
+    const updated = await prospectRepo.update(id, { status });
+    if (!updated) throw new Error('Prospecto no encontrado');
+    return updated;
   }
 
   async delete(id) {
-    await this.findById(id);
-    return prospectRepo.delete(id);
+    const result = await prospectRepo.delete(id);
+    if (!result) throw new Error('Prospecto no encontrado');
+    return result;
+  }
+
+  async create(data) {
+    return prospectRepo.create(data);
   }
 
   async getStats() {
-    const prospects = await prospectRepo.findAll();
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .select('status, source');
+
+    if (error) throw error;
+
+    const total = data.length;
+    const byStatus = {};
+    const bySource = {};
+
+    for (const p of data) {
+      byStatus[p.status] = (byStatus[p.status] || 0) + 1;
+      bySource[p.source] = (bySource[p.source] || 0) + 1;
+    }
+
     return {
-      total: prospects.length,
+      total,
       byStatus: {
-        new: prospects.filter(p => p.status === PROSPECT_STATUS.NEW).length,
-        contacted: prospects.filter(p => p.status === PROSPECT_STATUS.CONTACTED).length,
-        responded: prospects.filter(p => p.status === PROSPECT_STATUS.RESPONDED).length,
-        qualified: prospects.filter(p => p.status === PROSPECT_STATUS.QUALIFIED).length,
-        lost: prospects.filter(p => p.status === PROSPECT_STATUS.LOST).length,
+        new: byStatus[PROSPECT_STATUS.NEW] || 0,
+        contacted: byStatus[PROSPECT_STATUS.CONTACTED] || 0,
+        responded: byStatus[PROSPECT_STATUS.RESPONDED] || 0,
+        qualified: byStatus[PROSPECT_STATUS.QUALIFIED] || 0,
+        lost: byStatus[PROSPECT_STATUS.LOST] || 0,
       },
-      bySource: prospects.reduce((acc, p) => {
-        acc[p.source] = (acc[p.source] || 0) + 1;
-        return acc;
-      }, {}),
+      bySource,
     };
   }
 }

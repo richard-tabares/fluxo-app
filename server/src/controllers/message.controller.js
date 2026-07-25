@@ -1,6 +1,7 @@
 import { MessageService } from '../services/message.service.js';
 import { MessageRepository } from '../repositories/message.repository.js';
 import { whatsappSessionService } from '../services/whatsapp.session.service.js';
+import { addMessageJob } from '../queues/index.js';
 
 const messageService = new MessageService();
 const messageRepo = new MessageRepository();
@@ -21,20 +22,16 @@ export class MessageController {
   async sendBulk(req, res, next) {
     try {
       const { prospectIds, content } = req.body;
-      const sessionId = whatsappSessionService.getSessionByUser(req.user?.id);
-      const results = [];
+
+      res.json({ queued: prospectIds.length, message: 'Procesando envío masivo...' });
 
       for (const prospectId of prospectIds) {
         try {
-          const result = await messageService.sendMessage(prospectId, content, sessionId);
-          results.push({ prospectId, success: true, result });
+          await addMessageJob({ prospectId, content });
         } catch (error) {
-          results.push({ prospectId, success: false, error: error.message });
+          console.error(`[sendBulk] Error queueing ${prospectId}:`, error.message);
         }
-        await new Promise(resolve => setTimeout(resolve, 3000));
       }
-
-      res.json({ sent: results.filter(r => r.success).length, failed: results.filter(r => !r.success).length, results });
     } catch (error) {
       next(error);
     }

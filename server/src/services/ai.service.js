@@ -17,16 +17,25 @@ export class AIService {
     return this.ai.generateMessage(prospect, template, tone);
   }
 
-  async generateBulkMessages(prospectIds, template, tone) {
+  async generateBulkMessages(prospectIds, template, tone, concurrency = 5) {
     const results = [];
-    for (const id of prospectIds) {
-      try {
-        const message = await this.generateMessage(id, template, tone);
-        results.push({ prospectId: id, message });
-      } catch (error) {
-        results.push({ prospectId: id, message: template, error: error.message });
+    const queue = [...prospectIds];
+
+    async function worker(aiService) {
+      while (queue.length > 0) {
+        const id = queue.shift();
+        try {
+          const message = await aiService.generateMessage(id, template, tone);
+          results.push({ prospectId: id, message });
+        } catch (error) {
+          results.push({ prospectId: id, message: template, error: error.message });
+        }
       }
     }
+
+    const workers = Array.from({ length: Math.min(concurrency, prospectIds.length) }, () => worker(this));
+    await Promise.all(workers);
+
     return results;
   }
 

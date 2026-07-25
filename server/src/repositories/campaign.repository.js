@@ -37,16 +37,20 @@ export class CampaignRepository {
       .eq('id', id)
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw error;
+    }
     return data;
   }
 
   async delete(id) {
-    const { error } = await supabaseAdmin
+    const { data, error } = await supabaseAdmin
       .from('campaigns')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .select();
     if (error) throw error;
-    return true;
+    return data?.length > 0;
   }
 }

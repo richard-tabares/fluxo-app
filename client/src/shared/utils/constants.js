@@ -32,4 +32,5 @@ export const SOURCE_LABELS = {
   google_maps: 'Google Maps',
   linkedin: 'LinkedIn',
   instagram: 'Instagram',
+  manual: 'Manual',
 };

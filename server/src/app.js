@@ -15,6 +15,7 @@ import aiRoutes from './routes/ai.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import webhookRoutes from './routes/webhook.routes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.middleware.js';
+import { rateLimiter } from './middleware/rateLimiter.middleware.js';
 
 dotenv.config();
 
@@ -27,22 +28,21 @@ app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.use('/api/auth', rateLimiter({ windowMs: 60000, max: 40 }), authRoutes);
+app.use('/api/campaigns', rateLimiter({ windowMs: 60000, max: 60 }), campaignRoutes);
+app.use('/api/prospects', rateLimiter({ windowMs: 60000, max: 60 }), prospectRoutes);
+app.use('/api/messages', rateLimiter({ windowMs: 60000, max: 60 }), messageRoutes);
+app.use('/api/scraping', rateLimiter({ windowMs: 60000, max: 20 }), scrapingRoutes);
+app.use('/api/whatsapp/session', rateLimiter({ windowMs: 60000, max: 40 }), whatsappSessionRoutes);
+app.use('/api/whatsapp', rateLimiter({ windowMs: 60000, max: 40 }), whatsappRoutes);
+app.use('/api/ai', rateLimiter({ windowMs: 60000, max: 60 }), aiRoutes);
+app.use('/api/settings', rateLimiter({ windowMs: 60000, max: 40 }), settingsRoutes);
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/campaigns', campaignRoutes);
-app.use('/api/prospects', prospectRoutes);
-app.use('/api/messages', messageRoutes);
-app.use('/api/scraping', scrapingRoutes);
-app.use('/api/whatsapp/session', whatsappSessionRoutes);
-app.use('/api/whatsapp', whatsappRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/settings', settingsRoutes);
-
 app.use('/api/webhooks/whatsapp', webhookRoutes);
-app.use('/webhooks/whatsapp', webhookRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

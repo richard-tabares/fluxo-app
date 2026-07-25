@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { useLeads, bulkUpdateLeads } from '../hooks/useLeads';
+import { useLeads } from '../hooks/useLeads';
+import { useLeadStore } from '../stores/leadStore';
 import { LeadTable } from '../components/LeadTable';
 import { LeadKanban } from '../components/LeadKanban';
 import { LeadFilters } from '../components/LeadFilters';
+import { AddLeadModal } from '../components/AddLeadModal';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Button } from '../../../shared/components/Button';
-import { PROSPECT_STATUS } from '../../../shared/utils/constants';
 
 export function LeadsPage() {
   const [view, setView] = useState('table');
   const [filters, setFilters] = useState({});
-  const { leads, loading, refresh } = useLeads(filters);
+  const [modalOpen, setModalOpen] = useState(false);
+  const { leads, loading } = useLeads(filters);
+  const createLead = useLeadStore((s) => s.createLead);
 
   if (loading) return <LoadingSpinner />;
 
@@ -19,6 +22,9 @@ export function LeadsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Leads</h1>
         <div className="flex gap-2">
+          <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>
+            + Agregar Lead
+          </Button>
           <Button
             variant={view === 'table' ? 'primary' : 'secondary'}
             size="sm"
@@ -43,6 +49,12 @@ export function LeadsPage() {
       ) : (
         <LeadKanban leads={leads} />
       )}
+
+      <AddLeadModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onCreated={createLead}
+      />
     </div>
   );
 }

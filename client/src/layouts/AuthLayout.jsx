@@ -1,9 +1,10 @@
 import { Outlet, Navigate } from 'react-router-dom';
-import { useAuth } from '../shared/hooks/useAuth';
+import { useAuthStore } from '../shared/stores/authStore';
 import { LoadingSpinner } from '../shared/components/LoadingSpinner';
 
 export function AuthLayout() {
-  const { user, loading } = useAuth();
+  const user = useAuthStore((s) => s.user);
+  const loading = useAuthStore((s) => s.loading);
 
   if (loading) return <LoadingSpinner size="lg" />;
   if (user) return <Navigate to="/dashboard" replace />;

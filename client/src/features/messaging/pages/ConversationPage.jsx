@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChatView } from '../components/ChatView';
 import { useConversation } from '../hooks/useConversation';
 import { Button } from '../../../shared/components/Button';
 import { Modal } from '../../../shared/components/Modal';
 import { getLeads } from '../../leads/services/leadService';
-import { generateAIMessage, variateTemplate } from '../services/messageService';
+import { generateAIMessage } from '../services/messageService';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 
 export function ConversationPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const prospectId = searchParams.get('prospect');
   const { messages, loading, send } = useConversation(prospectId);
@@ -49,7 +50,7 @@ export function ConversationPage() {
             {leads.map(lead => (
               <button
                 key={lead.id}
-                onClick={() => window.location.href = `/messages?prospect=${lead.id}`}
+                onClick={() => navigate(`/messages?prospect=${lead.id}`)}
                 className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                   lead.id === prospectId ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'
                 }`}

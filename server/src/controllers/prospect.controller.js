@@ -60,6 +60,15 @@ export class ProspectController {
     }
   }
 
+  async create(req, res, next) {
+    try {
+      const prospect = await prospectService.create(req.body);
+      res.status(201).json(prospect);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getStats(req, res, next) {
     try {
       const stats = await prospectService.getStats();

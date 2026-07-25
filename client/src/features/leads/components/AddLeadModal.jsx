@@ -1,0 +1,185 @@
+import { useState, useEffect } from 'react';
+import { Modal } from '../../../shared/components/Modal';
+import { Button } from '../../../shared/components/Button';
+import { PROSPECT_STATUS, SOURCE_LABELS } from '../../../shared/utils/constants';
+import { useCampaignStore } from '../../campaigns/stores/campaignStore';
+
+export function AddLeadModal({ open, onClose, onCreated }) {
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    business_name: '',
+    address: '',
+    website: '',
+    source: 'manual',
+    status: PROSPECT_STATUS.NEW,
+    tags: '',
+    campaign_id: '',
+  });
+  const [saving, setSaving] = useState(false);
+  const fetchCampaigns = useCampaignStore((s) => s.fetchCampaigns);
+  const campaigns = useCampaignStore((s) => s.campaigns);
+
+  useEffect(() => {
+    if (open) fetchCampaigns();
+  }, [open, fetchCampaigns]);
+
+  function updateField(key, value) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = {
+        ...form,
+        tags: form.tags
+          ? form.tags.split(',').map((t) => t.trim()).filter(Boolean)
+          : [],
+        campaign_id: form.campaign_id || null,
+      };
+      await onCreated(payload);
+      setForm({
+        name: '',
+        phone: '',
+        email: '',
+        business_name: '',
+        address: '',
+        website: '',
+        source: 'manual',
+        status: PROSPECT_STATUS.NEW,
+        tags: '',
+        campaign_id: '',
+      });
+      onClose();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title="Agregar Lead Manual">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(e) => updateField('name', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+              placeholder="Juan Pérez"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+            <input
+              type="text"
+              value={form.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+              placeholder="+521234567890"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            placeholder="cliente@ejemplo.com"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Negocio</label>
+          <input
+            type="text"
+            value={form.business_name}
+            onChange={(e) => updateField('business_name', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            placeholder="Nombre del negocio"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+          <input
+            type="text"
+            value={form.address}
+            onChange={(e) => updateField('address', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            placeholder="Dirección completa"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Sitio web</label>
+          <input
+            type="url"
+            value={form.website}
+            onChange={(e) => updateField('website', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            placeholder="https://ejemplo.com"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Fuente</label>
+            <select
+              value={form.source}
+              onChange={(e) => updateField('source', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            >
+              {Object.entries(SOURCE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Campaña</label>
+            <select
+              value={form.campaign_id}
+              onChange={(e) => updateField('campaign_id', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            >
+              <option value="">Sin campaña</option>
+              {campaigns.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Etiquetas</label>
+          <input
+            type="text"
+            value={form.tags}
+            onChange={(e) => updateField('tags', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+            placeholder="vip, interesado, cordobes"
+          />
+          <p className="text-xs text-gray-400 mt-1">Separadas por coma</p>
+        </div>
+
+        <div className="flex gap-3 pt-2">
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Guardando...' : 'Guardar Lead'}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Cancelar
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

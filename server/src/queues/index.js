@@ -4,16 +4,23 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const connection = new Ioredis(process.env.REDIS_URL || 'redis://localhost:6379', {
-  maxRetriesPerRequest: null,
-});
+const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
 
-export const messageQueue = new Queue('message-queue', { connection });
-export const scrapingQueue = new Queue('scraping-queue', { connection });
-export const aiQueue = new Queue('ai-queue', { connection });
+let connection = null;
+
+function getConnection() {
+  if (!connection) {
+    connection = new Ioredis(REDIS_URL, {
+      maxRetriesPerRequest: null,
+      lazyConnect: true,
+    });
+  }
+  return connection;
+}
 
 export async function addMessageJob(data) {
-  return messageQueue.add('send-message', data, {
+  const queue = new Queue('message-queue', { connection: getConnection() });
+  return queue.add('send-message', data, {
     attempts: 3,
     backoff: { type: 'exponential', delay: 5000 },
     removeOnComplete: 100,
@@ -22,7 +29,8 @@ export async function addMessageJob(data) {
 }
 
 export async function addScrapingJob(data) {
-  return scrapingQueue.add('run-scraping', data, {
+  const queue = new Queue('scraping-queue', { connection: getConnection() });
+  return queue.add('run-scraping', data, {
     attempts: 2,
     backoff: { type: 'fixed', delay: 10000 },
     removeOnComplete: 50,
@@ -30,7 +38,8 @@ export async function addScrapingJob(data) {
 }
 
 export async function addAIJob(data) {
-  return aiQueue.add('process-ai', data, {
+  const queue = new Queue('ai-queue', { connection: getConnection() });
+  return queue.add('process-ai', data, {
     attempts: 2,
     backoff: { type: 'fixed', delay: 3000 },
     removeOnComplete: 100,

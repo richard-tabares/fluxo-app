@@ -1,13 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { PROSPECT_STATUS } from '../../../shared/utils/constants';
 
 export function LeadFilters({ filters, onChange }) {
   const [local, setLocal] = useState(filters);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    setLocal(filters);
+  }, [filters]);
 
   function handleChange(key, value) {
     const updated = { ...local, [key]: value || undefined };
     setLocal(updated);
-    onChange(updated);
+
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      onChange(updated);
+    }, key === 'search' ? 300 : 0);
   }
 
   return (
