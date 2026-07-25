@@ -1,4 +1,5 @@
 import { CampaignService } from '../services/campaign.service.js';
+import { addCampaignJob } from '../queues/index.js';
 
 const campaignService = new CampaignService();
 
@@ -54,6 +55,19 @@ export class CampaignController {
       const { status } = req.body;
       const campaign = await campaignService.updateStatus(req.params.id, status);
       res.json(campaign);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async sendMessages(req, res, next) {
+    try {
+      const campaign = await campaignService.findById(req.params.id);
+      if (campaign.status !== 'active') {
+        return res.status(400).json({ error: 'La campaña debe estar activa para enviar mensajes' });
+      }
+      await addCampaignJob({ campaignId: req.params.id });
+      res.json({ queued: true, campaignId: req.params.id });
     } catch (error) {
       next(error);
     }

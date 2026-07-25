@@ -44,12 +44,39 @@ export const useConversationStore = create((set, get) => ({
           set((s) => {
             const msgs = s.conversations[prospectId] || [];
             if (msgs.some((m) => m.id === payload.new.id)) return s;
+            const tempIdx = msgs.findIndex(
+              (m) => m.id?.startsWith('temp-') && m.content === payload.new.content && m.direction === payload.new.direction
+            );
+            if (tempIdx !== -1) {
+              const updated = [...msgs];
+              updated[tempIdx] = payload.new;
+              return { conversations: { ...s.conversations, [prospectId]: updated } };
+            }
             return {
               conversations: {
                 ...s.conversations,
                 [prospectId]: [...msgs, payload.new],
               },
             };
+          });
+        },
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'messages',
+          filter: `prospect_id=eq.${prospectId}`,
+        },
+        (payload) => {
+          set((s) => {
+            const msgs = s.conversations[prospectId] || [];
+            const idx = msgs.findIndex((m) => m.id === payload.new.id);
+            if (idx === -1) return s;
+            const updated = [...msgs];
+            updated[idx] = { ...updated[idx], ...payload.new };
+            return { conversations: { ...s.conversations, [prospectId]: updated } };
           });
         },
       )

@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { useCampaignDetail } from '../hooks/useCampaigns';
 import { useCampaignStore } from '../stores/campaignStore';
 import { useUIStore } from '../../../shared/stores/uiStore';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
@@ -12,14 +13,15 @@ import { useState } from 'react';
 export function CampaignDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const campaignDetail = useCampaignStore((s) => s.campaignDetail);
-  const loading = useCampaignStore((s) => s.loading);
+  const { campaign: campaignDetail, loading } = useCampaignDetail(id);
   const updateStatus = useCampaignStore((s) => s.updateStatus);
   const removeCampaign = useCampaignStore((s) => s.remove);
   const runScrapingAction = useCampaignStore((s) => s.runScraping);
+  const sendMessagesAction = useCampaignStore((s) => s.sendMessages);
   const addToast = useUIStore((s) => s.addToast);
 
   const [scraping, setScraping] = useState(false);
+  const [sending, setSending] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   if (loading) return <LoadingSpinner />;
@@ -42,8 +44,23 @@ export function CampaignDetailPage() {
     try {
       await updateStatus(id, newStatus);
       addToast(`Campaña ${newStatus === 'active' ? 'activada' : 'pausada'}`, 'success');
+      if (newStatus === 'active') {
+        handleSendMessages();
+      }
     } catch (err) {
       addToast('Error: ' + err.message, 'error');
+    }
+  }
+
+  async function handleSendMessages() {
+    setSending(true);
+    try {
+      await sendMessagesAction(id);
+      addToast('Mensajes encolados para envío', 'success');
+    } catch (err) {
+      addToast('Error al enviar mensajes: ' + err.message, 'error');
+    } finally {
+      setSending(false);
     }
   }
 
@@ -91,10 +108,27 @@ export function CampaignDetailPage() {
         <p className="text-sm text-gray-600 whitespace-pre-wrap">{campaignDetail.message_template || 'Sin template definido'}</p>
       </div>
 
+      {campaignDetail.message_config && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <h3 className="font-semibold text-gray-900 mb-3">Configuración de envío</h3>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <p><span className="text-gray-500">Límite diario:</span> {campaignDetail.message_config.dailyLimit ?? 100} mensajes</p>
+            <p><span className="text-gray-500">Tiempo entre mensajes:</span> {campaignDetail.message_config.delayBetweenMessages ?? 5} segundos</p>
+            <p><span className="text-gray-500">Tiempo entre mensajes (mismo lead):</span> {campaignDetail.message_config.delayBetweenSameLead ?? 60} minutos</p>
+            <p><span className="text-gray-500">Cambio de estado por IA:</span> {campaignDetail.message_config.aiAutoStatusChange !== false ? 'Activado' : 'Desactivado'}</p>
+          </div>
+        </div>
+      )}
+
       <div className="flex gap-3">
         <Button onClick={handleRunScraping} disabled={scraping}>
           {scraping ? 'Buscando...' : 'Ejecutar búsqueda en Google Maps'}
         </Button>
+        {campaignDetail.status === CAMPAIGN_STATUS.ACTIVE && (
+          <Button onClick={handleSendMessages} disabled={sending}>
+            {sending ? 'Enviando...' : 'Enviar mensajes a prospectos'}
+          </Button>
+        )}
         <Button variant="secondary" onClick={handleToggleStatus}>
           {campaignDetail.status === CAMPAIGN_STATUS.ACTIVE ? 'Pausar campaña' : 'Activar campaña'}
         </Button>

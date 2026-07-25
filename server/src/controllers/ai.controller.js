@@ -10,8 +10,13 @@ export class AIController {
       const settings = await settingsRepo.get();
       const aiService = new AIService(settings.openai_api_key);
       const message = await aiService.generateMessage(prospectId, template, tone);
+      console.log(`[AIController] generateMessage result length: ${message?.length}, preview: "${message?.slice(0, 80)}..."`);
+      if (!message) {
+        console.warn('[AIController] AI returned empty message');
+      }
       res.json({ message });
     } catch (error) {
+      console.error(`[AIController] generateMessage error:`, error.message);
       next(error);
     }
   }

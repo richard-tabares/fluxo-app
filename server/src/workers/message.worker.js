@@ -30,6 +30,11 @@ const worker = new Worker('message-queue', async (job) => {
       throw new Error('Prospecto sin teléfono');
     }
 
+    if (prospect.status !== 'new') {
+      console.log(`[MessageWorker] Saltando prospecto ${prospectId}: estado actual es "${prospect.status}", no "new"`);
+      return { skipped: true, prospectId, reason: `status is ${prospect.status}` };
+    }
+
     const message = await messageRepo.create({
       prospect_id: prospectId,
       campaign_id: prospect.campaign_id,

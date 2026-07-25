@@ -45,3 +45,12 @@ export async function addAIJob(data) {
     removeOnComplete: 100,
   });
 }
+
+export async function addCampaignJob(data) {
+  const queue = new Queue('campaign-queue', { connection: getConnection() });
+  return queue.add('send-campaign', data, {
+    attempts: 1,
+    removeOnComplete: 10,
+    removeOnFail: 5,
+  });
+}

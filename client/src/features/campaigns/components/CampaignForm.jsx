@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../shared/components/Button';
-import { createCampaign, updateCampaign } from '../services/campaignService';
+import { useCampaignStore } from '../stores/campaignStore';
 
 export function CampaignForm({ initial, onSave }) {
   const navigate = useNavigate();
+  const storeCreate = useCampaignStore((s) => s.create);
   const [form, setForm] = useState(initial || {
     name: '',
     search_config: {
@@ -18,6 +19,12 @@ export function CampaignForm({ initial, onSave }) {
       timeWindow: { start: '09:00', end: '18:00' },
       days: ['mon', 'tue', 'wed', 'thu', 'fri'],
     },
+    message_config: {
+      dailyLimit: 100,
+      delayBetweenMessages: 5,
+      delayBetweenSameLead: 60,
+      aiAutoStatusChange: true,
+    },
   });
   const [saving, setSaving] = useState(false);
 
@@ -29,6 +36,13 @@ export function CampaignForm({ initial, onSave }) {
     setForm(prev => ({
       ...prev,
       search_config: { ...prev.search_config, [key]: value },
+    }));
+  }
+
+  function updateMessageConfig(key, value) {
+    setForm(prev => ({
+      ...prev,
+      message_config: { ...prev.message_config, [key]: value },
     }));
   }
 
@@ -61,7 +75,7 @@ export function CampaignForm({ initial, onSave }) {
           search_config: { ...form.search_config, searchStrings: validStrings },
         });
       } else {
-        const campaign = await createCampaign({
+        const campaign = await storeCreate({
           ...form,
           search_config: { ...form.search_config, searchStrings: validStrings },
         });
@@ -145,6 +159,56 @@ export function CampaignForm({ initial, onSave }) {
           placeholder="Hola {{name}}, vi que tienes {{business_name}} en {{location}}..."
         />
         <p className="text-xs text-gray-400 mt-1">Usa {'{{name}}'}, {'{{business_name}}'}, {'{{location}}'} para personalizar</p>
+      </div>
+
+      <div className="border-t pt-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Configuración de envío</h3>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Límite de mensajes por día</label>
+            <input
+              type="number"
+              value={form.message_config.dailyLimit}
+              onChange={e => updateMessageConfig('dailyLimit', parseInt(e.target.value) || 0)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+              min={1}
+              max={1000}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tiempo entre mensajes (segundos)</label>
+            <input
+              type="number"
+              value={form.message_config.delayBetweenMessages}
+              onChange={e => updateMessageConfig('delayBetweenMessages', parseInt(e.target.value) || 0)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+              min={1}
+              max={3600}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tiempo entre mensajes al mismo lead (minutos)</label>
+            <input
+              type="number"
+              value={form.message_config.delayBetweenSameLead}
+              onChange={e => updateMessageConfig('delayBetweenSameLead', parseInt(e.target.value) || 0)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+              min={1}
+              max={1440}
+            />
+          </div>
+          <div className="flex items-end pb-2">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.message_config.aiAutoStatusChange}
+                onChange={e => updateMessageConfig('aiAutoStatusChange', e.target.checked)}
+                className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+              />
+              <span className="text-sm font-medium text-gray-700">Cambiar estado automático con IA</span>
+            </label>
+          </div>
+        </div>
       </div>
 
       <div className="flex gap-3">

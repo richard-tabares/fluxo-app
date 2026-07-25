@@ -3,12 +3,38 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
 export class OpenAIIntegration {
   constructor(apiKey) {
     this.client = new OpenAI({
       apiKey: apiKey || process.env.OPENAI_API_KEY,
       baseURL: 'https://api.deepseek.com',
     });
+  }
+
+  async _callWithRetry(params, retries = 2, baseDelay = 1000) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const response = await this.client.chat.completions.create(params);
+      const choice = response.choices?.[0];
+      const finishReason = choice?.finish_reason;
+      const usage = response.usage;
+      const content = choice?.message?.content;
+
+      console.log(`[OpenAI] finish_reason=${finishReason} tokens=${JSON.stringify(usage)} attempt=${attempt + 1}/${retries + 1}`);
+
+      if (content) return content;
+
+      console.warn(`[OpenAI] Empty content (finish_reason=${finishReason}), attempt ${attempt + 1}/${retries + 1}`);
+
+      if (attempt < retries) {
+        const delay = baseDelay * (attempt + 1) + Math.random() * 500;
+        await sleep(delay);
+      }
+    }
+    throw new Error('La IA no generó contenido después de varios intentos. Posible rate limiting de DeepSeek.');
   }
 
   async generateMessage(prospectData, template, tone = 'professional') {
@@ -34,17 +60,17 @@ Reglas:
 
 Responde SOLO con el mensaje, sin introducción.`;
 
-    const response = await this.client.chat.completions.create({
+    const content = await this._callWithRetry({
       model: 'deepseek-v4-flash',
       messages: [
         { role: 'system', content: 'Eres un copywriter de ventas B2B experto en mensajes de WhatsApp.' },
         { role: 'user', content: prompt },
       ],
-      max_tokens: 300,
+      max_tokens: 1000,
       temperature: 0.8,
     });
 
-    return response.choices[0].message.content.trim();
+    return content.trim();
   }
 
   async analyzeResponse(message) {

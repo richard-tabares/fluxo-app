@@ -7,6 +7,7 @@ import { Modal } from '../../../shared/components/Modal';
 import { getLeads } from '../../leads/services/leadService';
 import { generateAIMessage } from '../services/messageService';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
+import { useUIStore } from '../../../shared/stores/uiStore';
 
 export function ConversationPage() {
   const navigate = useNavigate();
@@ -19,6 +20,8 @@ export function ConversationPage() {
   const [aiMessage, setAiMessage] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [template, setTemplate] = useState('');
+  const [tone, setTone] = useState('professional');
+  const addToast = useUIStore((s) => s.addToast);
 
   useEffect(() => {
     getLeads().then(setLeads).catch(console.error);
@@ -27,11 +30,20 @@ export function ConversationPage() {
   async function handleGenerateAI() {
     if (!selectedLead) return;
     setAiLoading(true);
+    setAiMessage('');
     try {
-      const result = await generateAIMessage(selectedLead.id, template || 'Hola {{name}}, queremos ofrecerte nuestros servicios...');
-      setAiMessage(result.message);
+      const result = await generateAIMessage(
+        selectedLead.id,
+        template || 'Hola {{name}}, queremos ofrecerte nuestros servicios...',
+        tone
+      );
+      if (!result?.message) {
+        addToast('La IA no generó ningún mensaje. Intenta con otro template o tono.', 'warning');
+      } else {
+        setAiMessage(result.message);
+      }
     } catch (err) {
-      alert('Error generando mensaje: ' + err.message);
+      addToast('Error generando mensaje: ' + (err.response?.data?.message || err.message), 'error');
     } finally {
       setAiLoading(false);
     }
@@ -92,7 +104,7 @@ export function ConversationPage() {
         </div>
       </div>
 
-      <Modal open={showAIModal} onClose={() => setShowAIModal(false)} title="Generar mensaje con IA">
+      <Modal open={showAIModal} onClose={() => { setShowAIModal(false); setAiMessage(''); }} title="Generar mensaje con IA">
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Template base</label>
@@ -104,6 +116,18 @@ export function ConversationPage() {
               placeholder="Hola {{name}}, en {{business_name}}..."
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tono</label>
+            <select
+              value={tone}
+              onChange={e => setTone(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="professional">Profesional</option>
+              <option value="casual">Casual</option>
+              <option value="formal">Formal</option>
+            </select>
+          </div>
           <Button onClick={handleGenerateAI} disabled={aiLoading} size="sm">
             {aiLoading ? 'Generando...' : 'Generar mensaje'}
           </Button>
@@ -114,6 +138,7 @@ export function ConversationPage() {
               <Button size="sm" className="mt-2" onClick={() => {
                 send(aiMessage);
                 setShowAIModal(false);
+                setAiMessage('');
               }}>
                 Usar este mensaje
               </Button>

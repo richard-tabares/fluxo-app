@@ -9,7 +9,8 @@
     "start": "node src/app.js",
     "worker:message": "node src/workers/message.worker.js",
     "worker:scraping": "node src/workers/scraping.worker.js",
-    "worker:ai": "node src/workers/ai.worker.js"
+    "worker:ai": "node src/workers/ai.worker.js",
+    "worker:campaign": "node src/workers/campaign.worker.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",

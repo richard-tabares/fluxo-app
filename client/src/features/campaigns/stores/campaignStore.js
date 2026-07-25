@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import {
   getCampaigns, getCampaign, createCampaign, updateCampaign,
-  deleteCampaign, updateCampaignStatus, runScraping,
+  deleteCampaign, updateCampaignStatus, runScraping, sendCampaignMessages,
 } from '../services/campaignService';
 
 export const useCampaignStore = create((set, get) => ({
   campaigns: [],
+  campaignsById: {},
   campaignDetail: null,
   loading: false,
 
@@ -13,7 +14,9 @@ export const useCampaignStore = create((set, get) => ({
     set({ loading: true });
     try {
       const data = await getCampaigns();
-      set({ campaigns: data });
+      const byId = {};
+      data.forEach((c) => { byId[c.id] = c; });
+      set({ campaigns: data, campaignsById: byId });
     } catch (err) {
       console.error(err);
     } finally {
@@ -22,10 +25,18 @@ export const useCampaignStore = create((set, get) => ({
   },
 
   fetchById: async (id) => {
+    const cached = get().campaignsById[id];
+    if (cached) {
+      set({ campaignDetail: cached, loading: false });
+      return cached;
+    }
     set({ loading: true, campaignDetail: null });
     try {
       const data = await getCampaign(id);
-      set({ campaignDetail: data });
+      set({
+        campaignDetail: data,
+        campaignsById: { ...get().campaignsById, [id]: data },
+      });
       return data;
     } catch (err) {
       console.error(err);
@@ -37,7 +48,10 @@ export const useCampaignStore = create((set, get) => ({
 
   create: async (data) => {
     const created = await createCampaign(data);
-    set((s) => ({ campaigns: [created, ...s.campaigns] }));
+    set((s) => ({
+      campaigns: [created, ...s.campaigns],
+      campaignsById: { ...s.campaignsById, [created.id]: created },
+    }));
     return created;
   },
 
@@ -45,6 +59,7 @@ export const useCampaignStore = create((set, get) => ({
     const updated = await updateCampaign(id, data);
     set((s) => ({
       campaigns: s.campaigns.map((c) => (c.id === id ? updated : c)),
+      campaignsById: { ...s.campaignsById, [id]: updated },
       campaignDetail: s.campaignDetail?.id === id ? updated : s.campaignDetail,
     }));
     return updated;
@@ -52,16 +67,21 @@ export const useCampaignStore = create((set, get) => ({
 
   remove: async (id) => {
     await deleteCampaign(id);
-    set((s) => ({
-      campaigns: s.campaigns.filter((c) => c.id !== id),
-      campaignDetail: s.campaignDetail?.id === id ? null : s.campaignDetail,
-    }));
+    set((s) => {
+      const { [id]: _, ...rest } = s.campaignsById;
+      return {
+        campaigns: s.campaigns.filter((c) => c.id !== id),
+        campaignsById: rest,
+        campaignDetail: s.campaignDetail?.id === id ? null : s.campaignDetail,
+      };
+    });
   },
 
   updateStatus: async (id, status) => {
     const updated = await updateCampaignStatus(id, status);
     set((s) => ({
       campaigns: s.campaigns.map((c) => (c.id === id ? updated : c)),
+      campaignsById: { ...s.campaignsById, [id]: updated },
       campaignDetail: s.campaignDetail?.id === id ? updated : s.campaignDetail,
     }));
     return updated;
@@ -69,5 +89,9 @@ export const useCampaignStore = create((set, get) => ({
 
   runScraping: async (id) => {
     await runScraping(id);
+  },
+
+  sendMessages: async (id) => {
+    await sendCampaignMessages(id);
   },
 }));

@@ -14,6 +14,7 @@ export class SettingsService {
         whatsapp_phone_id: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
         whatsapp_token: process.env.WHATSAPP_ACCESS_TOKEN || '',
         openai_api_key: process.env.OPENAI_API_KEY || '',
+        admin_phone: '',
       };
     }
     return this.sanitize(settings);
@@ -25,6 +26,7 @@ export class SettingsService {
     if (updates.whatsapp_phone_id) sanitized.whatsapp_phone_id = updates.whatsapp_phone_id;
     if (updates.whatsapp_token) sanitized.whatsapp_token = updates.whatsapp_token;
     if (updates.openai_api_key) sanitized.openai_api_key = updates.openai_api_key;
+    if (updates.admin_phone !== undefined) sanitized.admin_phone = updates.admin_phone;
 
     const settings = await settingsRepo.upsert(sanitized);
     return this.sanitize(settings);
@@ -37,6 +39,7 @@ export class SettingsService {
       whatsapp_token: settings.whatsapp_token ? '••••' + settings.whatsapp_token.slice(-4) : '',
       openai_api_key: settings.openai_api_key ? '••••' + settings.openai_api_key.slice(-4) : '',
       whatsapp_phone_id: settings.whatsapp_phone_id || '',
+      admin_phone: settings.admin_phone || '',
     };
   }
 

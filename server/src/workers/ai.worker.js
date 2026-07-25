@@ -2,8 +2,11 @@ import { Worker } from 'bullmq';
 import Ioredis from 'ioredis';
 import dotenv from 'dotenv';
 import { OpenAIIntegration } from '../integrations/openai.client.js';
+import { WhatsAppClient } from '../integrations/whatsapp.client.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { ConversationRepository } from '../repositories/conversation.repository.js';
+import { SettingsRepository } from '../repositories/settings.repository.js';
+import { PROSPECT_STATUS } from '../types/prospectStatus.js';
 
 dotenv.config();
 
@@ -13,6 +16,32 @@ const connection = new Ioredis(process.env.REDIS_URL || 'redis://localhost:6379'
 
 const prospectRepo = new ProspectRepository();
 const conversationRepo = new ConversationRepository();
+const settingsRepo = new SettingsRepository();
+
+const INTENT_TO_STATUS = {
+  interested: PROSPECT_STATUS.QUALIFIED,
+  more_info: PROSPECT_STATUS.QUALIFIED,
+  not_interested: PROSPECT_STATUS.LOST,
+  unreachable: PROSPECT_STATUS.LOST,
+};
+
+async function notifyAdmin(prospect, messageContent) {
+  try {
+    const settings = await settingsRepo.get();
+    if (!settings?.admin_phone || !settings?.whatsapp_phone_id || !settings?.whatsapp_token) {
+      console.log('[AIWorker] Admin notification skipped: admin_phone or WhatsApp credentials not configured');
+      return;
+    }
+
+    const waClient = new WhatsAppClient(settings.whatsapp_phone_id, settings.whatsapp_token);
+    const text = `🔔 *Prospecto interesado*\n\n*Nombre:* ${prospect.name || '—'}\n*Negocio:* ${prospect.business_name || '—'}\n*Teléfono:* ${prospect.phone || '—'}\n*Mensaje:* "${messageContent}"`;
+
+    await waClient.sendMessage(settings.admin_phone, text);
+    console.log(`[AIWorker] Admin notified about prospect ${prospect.id}`);
+  } catch (err) {
+    console.error(`[AIWorker] Error notifying admin:`, err.message);
+  }
+}
 
 const worker = new Worker('ai-queue', async (job) => {
   const { type, data } = job.data;
@@ -42,7 +71,17 @@ const worker = new Worker('ai-queue', async (job) => {
         });
       }
 
-      return analysis;
+      const newStatus = INTENT_TO_STATUS[analysis.intent] || PROSPECT_STATUS.RESPONDED;
+      await prospectRepo.update(prospectId, { status: newStatus });
+
+      if (analysis.intent === 'interested' || analysis.intent === 'more_info') {
+        const prospect = await prospectRepo.findById(prospectId);
+        if (prospect) {
+          notifyAdmin(prospect, messageContent);
+        }
+      }
+
+      return { ...analysis, newStatus };
     }
 
     if (type === 'generate-message') {

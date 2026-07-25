@@ -1,9 +1,16 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '../../../shared/components/Button';
 
 export function ChatView({ messages, onSend, prospectName }) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
 
   async function handleSend(e) {
     e.preventDefault();
@@ -27,7 +34,7 @@ export function ChatView({ messages, onSend, prospectName }) {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-3">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-3">
         {messages.length === 0 && (
           <p className="text-sm text-gray-400 text-center mt-10">No hay mensajes aún. Envía el primero.</p>
         )}

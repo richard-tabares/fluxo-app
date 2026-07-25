@@ -33,3 +33,8 @@ export async function runScraping(campaignId, actor = 'google-maps') {
   const { data } = await api.post(`/scraping/${actor}/${campaignId}`);
   return data;
 }
+
+export async function sendCampaignMessages(id) {
+  const { data } = await api.post(`/campaigns/${id}/send-messages`);
+  return data;
+}

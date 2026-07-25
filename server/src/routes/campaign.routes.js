@@ -24,4 +24,6 @@ router.patch('/:id/status', validate({
   },
 }), controller.updateStatus.bind(controller));
 
+router.post('/:id/send-messages', controller.sendMessages.bind(controller));
+
 export default router;

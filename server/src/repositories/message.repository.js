@@ -57,4 +57,15 @@ export class MessageRepository {
     if (error) throw error;
     return data;
   }
+
+  async countByCampaignSince(campaignId, since) {
+    const { count, error } = await supabaseAdmin
+      .from('messages')
+      .select('*', { count: 'exact', head: true })
+      .eq('campaign_id', campaignId)
+      .eq('direction', 'outbound')
+      .gte('created_at', since);
+    if (error) throw error;
+    return count || 0;
+  }
 }

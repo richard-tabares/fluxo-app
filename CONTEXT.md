@@ -69,7 +69,8 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
-- `fix(whatsapp.baileys.js)`: resolver `@lid` JIDs a phone JIDs via `remoteJidAlt` para que mensajes entrantes de contactos matcheen el prospecto correcto; normalizar sufijos de dispositivo (`:0@` → `@`)
-- `fix(useConversation.js)`: suscripción Supabase Realtime a INSERT en `messages` filtrado por `prospect_id` para actualización instantánea sin recargar página
-- `feat(migrations)`: migración `004_enable_realtime_messages.sql` (idempotente) que habilita Realtime en tabla `messages` (publication + REPLICA IDENTITY FULL)
-- `docs`: creación de `AGENTS.md` con hechos clave del repo
+- `perf(client)`: implementar Zustand stores (auth, leads, campaigns, conversation, UI/Toast) reemplazando React Context + useState local; code splitting con `React.lazy` en todas las páginas; debounce 300ms en LeadFilters; envío optimista de mensajes sin re-fetch
+- `perf(server)`: autenticación JWT local vía `supabase.auth.getUser()`; `getStats()` solo descarga columnas `status,source`; `findById` usa `messages(count)` en vez de eager-load; eliminar doble query (findById+update) en writes; paralelizar `generateBulkMessages` con concurrencia=5; mover sendBulk a BullMQ workers; mover análisis IA a `ai-queue` worker; hacer conexiones Redis lazy con `lazyConnect: true`; scoper store del rate limiter por instancia; activar rate limiter en todas las rutas; eliminar webhook duplicado
+- `feat(server)`: endpoint `POST /prospects` para crear lead manualmente; fuente `manual` en `SOURCE_LABELS`
+- `fix(client)`: reemplazar `window.location.reload/href` por optimistic updates + toast + `useNavigate`; arreglar Toast (era object, ahora componente funcional)
+- `chore`: instalar `zustand`; eliminar `recharts` (client) y `qrcode` (server) como dependencias muertas
