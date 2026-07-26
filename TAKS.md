@@ -8,7 +8,12 @@
 -[] cambia estado de los mensajes por enviado, entregado, leido, respondido, error etc
 -[] cuando genero mensaje con IA no esta apareciendo, no genera error, pero no trae el mensaje generado
 -[] cuando envio mensaje a usuario, a veces se queda en pending para que se vea el estado real de mensaje debo actualizar la pagina
-
+-[] papginacion en la seccion leads
+-[] hay delay al escribir mensaje en el campos de template con IA, revisar que puede estar pasando
+-[] dentro del lead debeberia aparecer el historial de mensajes recientes enviados, recibidos
+-[] dentro de lead debe haber un boton para eliminar el lead
+-[] en la seccion de leads agregar filto de campaña
+-[] 
 
 ## En progreso
 -[] En la seccion de mensajes:

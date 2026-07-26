@@ -135,10 +135,14 @@ export function ConversationPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Mensaje generado</label>
               <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-800">{aiMessage}</div>
-              <Button size="sm" className="mt-2" onClick={() => {
-                send(aiMessage);
-                setShowAIModal(false);
-                setAiMessage('');
+              <Button size="sm" className="mt-2" onClick={async () => {
+                try {
+                  await send(aiMessage, true);
+                  setShowAIModal(false);
+                  setAiMessage('');
+                } catch (err) {
+                  addToast(err.response?.data?.message || 'Error al enviar mensaje', 'error');
+                }
               }}>
                 Usar este mensaje
               </Button>

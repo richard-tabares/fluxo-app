@@ -69,6 +69,11 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `feat(server)`: configurar envío masivo de campañas — endpoint `POST /:id/send-messages`, worker `campaign.worker.js`, dailyLimit/delayBetweenMessages/delayBetweenSameLead en `message_config`; skip prospectos no-`new` en `message.worker.js`; auto-update de prospect status + notify admin en `ai.worker.js` según intent; cache `campaignsById` en campaignStore; handler PGRST116 en campaign repository
+- `feat(client)`: formulario `message_config` en CampaignForm; auto-scroll en ChatView; suscripción Realtime a UPDATE events en conversationStore; campo admin_phone en SettingsPage
+- `fix(server)`: AI generation — max_tokens 300→1000 para modelo reasoning (deepseek-v4-flash agotaba presupuesto en pensamiento interno); retry con backoff (2 reintentos, jitter); guard null content; logging finish_reason/usage
+- `fix(client)`: AI modal — reemplazar alert por Toast; selector de tono (professional/casual/formal); limpiar aiMessage al cerrar modal; manejar respuesta vacía de IA
+- `feat(migrations)`: `20260725120000_add_campaign_message_config.sql`, `20260725120100_add_admin_phone_to_settings.sql`
 - `perf(client)`: implementar Zustand stores (auth, leads, campaigns, conversation, UI/Toast) reemplazando React Context + useState local; code splitting con `React.lazy` en todas las páginas; debounce 300ms en LeadFilters; envío optimista de mensajes sin re-fetch
 - `perf(server)`: autenticación JWT local vía `supabase.auth.getUser()`; `getStats()` solo descarga columnas `status,source`; `findById` usa `messages(count)` en vez de eager-load; eliminar doble query (findById+update) en writes; paralelizar `generateBulkMessages` con concurrencia=5; mover sendBulk a BullMQ workers; mover análisis IA a `ai-queue` worker; hacer conexiones Redis lazy con `lazyConnect: true`; scoper store del rate limiter por instancia; activar rate limiter en todas las rutas; eliminar webhook duplicado
 - `feat(server)`: endpoint `POST /prospects` para crear lead manualmente; fuente `manual` en `SOURCE_LABELS`

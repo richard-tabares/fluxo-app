@@ -1,7 +1,7 @@
 import api from '../../../shared/services/api';
 
-export async function sendMessage(prospectId, content) {
-  const { data } = await api.post('/messages/send', { prospect_id: prospectId, content });
+export async function sendMessage(prospectId, content, aiGenerated = false) {
+  const { data } = await api.post('/messages/send', { prospect_id: prospectId, content, ai_generated: aiGenerated });
   return data;
 }
 

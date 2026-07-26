@@ -17,8 +17,8 @@ export function useConversation(prospectId) {
     return () => unsubscribeFromMessages();
   }, [prospectId, fetchConversation, subscribeToMessages, unsubscribeFromMessages]);
 
-  const send = useCallback(async (content) => {
-    await sendMessage(prospectId, content);
+  const send = useCallback(async (content, aiGenerated = false) => {
+    await sendMessage(prospectId, content, aiGenerated);
   }, [prospectId, sendMessage]);
 
   const refresh = useCallback(() => fetchConversation(prospectId), [prospectId, fetchConversation]);

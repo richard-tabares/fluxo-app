@@ -12,7 +12,7 @@ const conversationRepo = new ConversationRepository();
 const prospectRepo = new ProspectRepository();
 
 export class MessageService {
-  async sendMessage(prospectId, content, sessionId = 'default') {
+  async sendMessage(prospectId, content, sessionId = 'default', aiGenerated = false) {
     const prospect = await prospectRepo.findById(prospectId);
     if (!prospect) throw new Error('Prospecto no encontrado');
     if (!prospect.phone) throw new Error('El prospecto no tiene teléfono');
@@ -23,7 +23,7 @@ export class MessageService {
       direction: MESSAGE_DIRECTION.OUTBOUND,
       content,
       status: MESSAGE_STATUS.PENDING,
-      ai_generated: false,
+      ai_generated: aiGenerated,
     });
 
     try {

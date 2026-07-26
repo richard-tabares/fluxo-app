@@ -93,7 +93,7 @@ export const useConversationStore = create((set, get) => ({
     }
   },
 
-  send: async (prospectId, content) => {
+  send: async (prospectId, content, aiGenerated = false) => {
     const optimistic = {
       id: `temp-${Date.now()}`,
       prospect_id: prospectId,
@@ -111,7 +111,7 @@ export const useConversationStore = create((set, get) => ({
     }));
 
     try {
-      const result = await sendMessage(prospectId, content);
+      const result = await sendMessage(prospectId, content, aiGenerated);
       set((s) => ({
         conversations: {
           ...s.conversations,
@@ -121,14 +121,21 @@ export const useConversationStore = create((set, get) => ({
         },
       }));
     } catch (err) {
-      set((s) => ({
-        conversations: {
-          ...s.conversations,
-          [prospectId]: (s.conversations[prospectId] || []).filter(
-            (m) => m.id !== optimistic.id
-          ),
-        },
-      }));
+      set((s) => {
+        const msgs = s.conversations[prospectId] || [];
+        const filtered = msgs.filter((m) => m.id !== optimistic.id);
+        if (filtered.length === msgs.length) {
+          return {
+            conversations: {
+              ...s.conversations,
+              [prospectId]: msgs.filter(
+                (m) => !(m.content === content && m.direction === 'outbound' && (m.status === 'pending' || m.status === 'failed'))
+              ),
+            },
+          };
+        }
+        return { conversations: { ...s.conversations, [prospectId]: filtered } };
+      });
       throw err;
     }
   },

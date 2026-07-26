@@ -9,10 +9,19 @@ const messageRepo = new MessageRepository();
 export class MessageController {
   async send(req, res, next) {
     try {
-      const { prospect_id, content } = req.body;
+      const { prospect_id, content, ai_generated } = req.body;
       const sessionId = whatsappSessionService.getSessionByUser(req.user?.id);
 
-      const result = await messageService.sendMessage(prospect_id, content, sessionId);
+      if (!sessionId) {
+        return res.status(400).json({ message: 'WhatsApp no conectado. Escanea el código QR primero.' });
+      }
+
+      const status = whatsappSessionService.getStatus(sessionId);
+      if (!status?.connected) {
+        return res.status(400).json({ message: 'WhatsApp no conectado. Escanea el código QR primero.' });
+      }
+
+      const result = await messageService.sendMessage(prospect_id, content, sessionId, ai_generated);
       res.json(result);
     } catch (error) {
       next(error);
