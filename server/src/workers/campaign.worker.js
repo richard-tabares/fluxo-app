@@ -39,8 +39,9 @@ const worker = new Worker('campaign-queue', async (job) => {
     const template = campaign.message_template;
     if (!template) throw new Error('La campaña no tiene template de mensaje');
 
-    const prospects = await prospectRepo.findAll({ campaign_id: campaignId, status: 'new' });
-    if (!prospects.length) {
+    const result = await prospectRepo.findAll({ campaign_id: campaignId, status: 'new' });
+    const prospects = result.data;
+    if (!prospects || !prospects.length) {
       console.log(`[CampaignWorker] No hay prospects nuevos para campaña "${campaign.name}"`);
       return { sent: 0, total: 0, campaignId };
     }

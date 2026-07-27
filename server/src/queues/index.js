@@ -49,7 +49,8 @@ export async function addAIJob(data) {
 export async function addCampaignJob(data) {
   const queue = new Queue('campaign-queue', { connection: getConnection() });
   return queue.add('send-campaign', data, {
-    attempts: 1,
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 5000 },
     removeOnComplete: 10,
     removeOnFail: 5,
   });

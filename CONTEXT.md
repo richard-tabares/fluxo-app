@@ -69,6 +69,10 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `perf(client)`: aislar estado del modal IA en `AIMessageModal.jsx` para eliminar re-renders de toda la página al escribir en template; memoizar `ChatView` con `React.memo`
+- `perf(server)`: paginación en `GET /prospects` con `page`/`limit`, `range()` y `count: exact`, retorna `{data, total, page, limit, totalPages}`
+- `feat(client)`: paginación en tabla de leads con botón "Cargar más" y contador `Mostrando X de Y leads`
+- `fix(client)`: `getLeads().then(res => setLeads(res.data))` — extraer array del objeto paginado, arregla `leads.find is not a function`
 - `feat(client)`: delay aleatorio en CampaignForm (delayMinMinutes/delayMaxMinutes en vez de segundos fijos); filtro de campaña en LeadFilters
 - `feat(server)`: delay aleatorio entre min-max minutos en `campaign.worker.js` (evita patrón de spam)
 - `fix(server)`: `safeJsonParse` robusto en `openai.client.js` para respuestas inválidas de IA (fallback con valores por defecto)

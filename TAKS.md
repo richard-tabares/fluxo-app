@@ -12,6 +12,7 @@
 -[] cuando se usa el boton de enviar mensaje a todos leads deberia aparecer un modal de confirmacion, para evitar que se envie por error
 -[] cunado se usa el boton de enviar mensaje a todos leads aparece el mensaje en cada conversacion?
 -[] los mensajes debe tener la hora de envio y la hora de respuesta
+-[] normalizar telefonos antes de guarda en db quitar espacios y + solo dejas numeros
 
 ## En progreso
 

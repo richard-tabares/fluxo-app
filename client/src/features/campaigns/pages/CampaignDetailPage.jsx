@@ -45,7 +45,7 @@ export function CampaignDetailPage() {
       await updateStatus(id, newStatus);
       addToast(`Campaña ${newStatus === 'active' ? 'activada' : 'pausada'}`, 'success');
       if (newStatus === 'active') {
-        handleSendMessages();
+        await handleSendMessages();
       }
     } catch (err) {
       addToast('Error: ' + err.message, 'error');

@@ -1,5 +1,6 @@
 import { CampaignService } from '../services/campaign.service.js';
 import { addCampaignJob } from '../queues/index.js';
+import { whatsappSessionService } from '../services/whatsapp.session.service.js';
 
 const campaignService = new CampaignService();
 
@@ -65,6 +66,10 @@ export class CampaignController {
       const campaign = await campaignService.findById(req.params.id);
       if (campaign.status !== 'active') {
         return res.status(400).json({ error: 'La campaña debe estar activa para enviar mensajes' });
+      }
+      const sessionId = whatsappSessionService.getFirstActiveSessionId();
+      if (!sessionId) {
+        return res.status(400).json({ error: 'No hay sesión de WhatsApp activa. Escanea el QR primero.' });
       }
       await addCampaignJob({ campaignId: req.params.id });
       res.json({ queued: true, campaignId: req.params.id });
