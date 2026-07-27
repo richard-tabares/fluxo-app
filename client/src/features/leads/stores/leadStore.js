@@ -4,22 +4,47 @@ import { getLeads, getLead, updateLead, updateLeadStatus, bulkUpdateLeads, creat
 export const useLeadStore = create((set, get) => ({
   leads: [],
   loading: false,
+  loadingMore: false,
   filters: {},
+  page: 1,
+  pageSize: 50,
+  total: 0,
+  totalPages: 0,
 
   setFilters: (filters) => {
-    set({ filters });
+    set({ filters, page: 1, leads: [] });
   },
 
-  fetchLeads: async (filters = {}) => {
-    set({ loading: true });
+  fetchLeads: async (filters = {}, append = false) => {
+    const { page, pageSize } = get();
+    set({ loading: !append, loadingMore: append });
     try {
-      const data = await getLeads(filters);
-      set({ leads: data });
+      const result = await getLeads({ ...filters, page, limit: pageSize });
+      if (append) {
+        set({
+          leads: [...get().leads, ...result.data],
+          total: result.total,
+          totalPages: result.totalPages,
+        });
+      } else {
+        set({
+          leads: result.data,
+          total: result.total,
+          totalPages: result.totalPages,
+        });
+      }
     } catch (err) {
       console.error(err);
     } finally {
-      set({ loading: false });
+      set({ loading: false, loadingMore: false });
     }
+  },
+
+  loadMore: async () => {
+    const { page, filters } = get();
+    const nextPage = page + 1;
+    set({ page: nextPage });
+    await get().fetchLeads(filters, true);
   },
 
   fetchById: async (id) => {
@@ -53,11 +78,13 @@ export const useLeadStore = create((set, get) => ({
 
   bulkUpdate: async (ids, data) => {
     await bulkUpdateLeads(ids, data);
+    set({ page: 1 });
     get().fetchLeads(get().filters);
   },
 
   createLead: async (data) => {
     await createLead(data);
+    set({ page: 1 });
     get().fetchLeads(get().filters);
   },
 }));

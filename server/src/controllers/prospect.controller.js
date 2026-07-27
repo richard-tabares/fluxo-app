@@ -5,9 +5,9 @@ const prospectService = new ProspectService();
 export class ProspectController {
   async findAll(req, res, next) {
     try {
-      const { status, campaign_id, source, search } = req.query;
-      const prospects = await prospectService.findAll({ status, campaign_id, source, search });
-      res.json(prospects);
+      const { status, campaign_id, source, search, page, limit } = req.query;
+      const result = await prospectService.findAll({ status, campaign_id, source, search, page, limit });
+      res.json(result);
     } catch (error) {
       next(error);
     }

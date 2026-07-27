@@ -12,10 +12,10 @@ export function LeadsPage() {
   const [view, setView] = useState('table');
   const [filters, setFilters] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
-  const { leads, loading } = useLeads(filters);
+  const { leads, loading, loadingMore, total, hasMore, loadMore } = useLeads(filters);
   const createLead = useLeadStore((s) => s.createLead);
 
-  if (loading) return <LoadingSpinner />;
+  if (loading && leads.length === 0) return <LoadingSpinner />;
 
   return (
     <div className="space-y-6">
@@ -45,7 +45,7 @@ export function LeadsPage() {
       <LeadFilters filters={filters} onChange={setFilters} />
 
       {view === 'table' ? (
-        <LeadTable leads={leads} />
+        <LeadTable leads={leads} total={total} loadingMore={loadingMore} hasMore={hasMore} onLoadMore={loadMore} />
       ) : (
         <LeadKanban leads={leads} />
       )}

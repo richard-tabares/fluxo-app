@@ -2,8 +2,9 @@ import { StatusBadge } from '../../../shared/components/StatusBadge';
 import { PROSPECT_STATUS_LABELS, SOURCE_LABELS } from '../../../shared/utils/constants';
 import { formatDate, truncate } from '../../../shared/utils/formatters';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../shared/components/Button';
 
-export function LeadTable({ leads }) {
+export function LeadTable({ leads, total, loadingMore, hasMore, onLoadMore }) {
   const navigate = useNavigate();
 
   return (
@@ -44,6 +45,25 @@ export function LeadTable({ leads }) {
       </div>
       {leads.length === 0 && (
         <div className="px-5 py-8 text-center text-sm text-gray-500">No hay leads todavía. Ejecuta una búsqueda desde una campaña.</div>
+      )}
+      {leads.length > 0 && (
+        <div className="flex items-center justify-between px-5 py-3 border-t border-gray-100">
+          <span className="text-sm text-gray-500">
+            Mostrando {leads.length} de {total} leads
+          </span>
+          {hasMore && (
+            <Button variant="secondary" size="sm" onClick={onLoadMore} disabled={loadingMore}>
+              {loadingMore ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-gray-200 border-t-indigo-600 rounded-full animate-spin" />
+                  Cargando...
+                </span>
+              ) : (
+                'Cargar más'
+              )}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

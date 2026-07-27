@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, memo } from 'react';
 import { Button } from '../../../shared/components/Button';
 
-export function ChatView({ messages, onSend, prospectName }) {
+export const ChatView = memo(function ChatView({ messages, onSend, prospectName }) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const scrollRef = useRef(null);
@@ -71,4 +71,4 @@ export function ChatView({ messages, onSend, prospectName }) {
       </form>
     </div>
   );
-}
+});

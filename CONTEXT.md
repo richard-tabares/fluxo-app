@@ -69,6 +69,9 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `feat(client)`: delay aleatorio en CampaignForm (delayMinMinutes/delayMaxMinutes en vez de segundos fijos); filtro de campaña en LeadFilters
+- `feat(server)`: delay aleatorio entre min-max minutos en `campaign.worker.js` (evita patrón de spam)
+- `fix(server)`: `safeJsonParse` robusto en `openai.client.js` para respuestas inválidas de IA (fallback con valores por defecto)
 - `refactor(server)`: eliminar Cloud API por completo — workers corren en mismo proceso que Express; `message.worker.js` y `ai.worker.js` envían vía Baileys; eliminar `WhatsAppClient`, webhook routes, whatsapp routes, settings `whatsapp_phone_id`/`whatsapp_token`; agregar `getFirstActiveSessionId()` en `WhatsAppSessionService`
 - `refactor(client)`: eliminar componente `WhatsAppConfig` (no usado)
 - `feat(migrations)`: `20260725120200_drop_cloud_api_settings.sql`

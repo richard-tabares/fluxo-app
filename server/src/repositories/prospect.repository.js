@@ -2,7 +2,11 @@ import { supabaseAdmin } from '../config/supabase.js';
 
 export class ProspectRepository {
   async findAll(filters = {}) {
-    let query = supabaseAdmin.from('prospects').select('*');
+    const page = parseInt(filters.page, 10) || 1;
+    const limit = parseInt(filters.limit, 10) || 50;
+    const offset = (page - 1) * limit;
+
+    let query = supabaseAdmin.from('prospects').select('*', { count: 'exact' });
     if (filters.campaign_id) query = query.eq('campaign_id', filters.campaign_id);
     if (filters.status) query = query.eq('status', filters.status);
     if (filters.source) query = query.eq('source', filters.source);
@@ -11,10 +15,16 @@ export class ProspectRepository {
         `name.ilike.%${filters.search}%,business_name.ilike.%${filters.search}%,phone.ilike.%${filters.search}%`
       );
     }
-    query = query.order('created_at', { ascending: false });
-    const { data, error } = await query;
+    query = query.order('created_at', { ascending: false }).range(offset, offset + limit - 1);
+    const { data, error, count } = await query;
     if (error) throw error;
-    return data;
+    return {
+      data,
+      total: count,
+      page,
+      limit,
+      totalPages: Math.ceil(count / limit),
+    };
   }
 
   async findById(id) {
