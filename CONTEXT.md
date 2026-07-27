@@ -69,6 +69,10 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `fix(server)`: extraer `result.data` de `prospectRepo.findAll()` en `campaign.worker.js` — arregla envío de campañas que no encolaba mensajes porque trataba objeto paginado como array
+- `fix(client)`: agregar `await` a `handleSendMessages()` en `handleToggleStatus` de `CampaignDetailPage.jsx`
+- `fix(server)`: validar sesión WhatsApp activa en `campaign.controller.sendMessages` antes de encolar (retorna 400)
+- `fix(server)`: aumentar `attempts` de 1 a 3 con backoff exponencial en `addCampaignJob` (BullMQ)
 - `perf(client)`: aislar estado del modal IA en `AIMessageModal.jsx` para eliminar re-renders de toda la página al escribir en template; memoizar `ChatView` con `React.memo`
 - `perf(server)`: paginación en `GET /prospects` con `page`/`limit`, `range()` y `count: exact`, retorna `{data, total, page, limit, totalPages}`
 - `feat(client)`: paginación en tabla de leads con botón "Cargar más" y contador `Mostrando X de Y leads`

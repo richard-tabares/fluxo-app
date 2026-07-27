@@ -1,5 +1,6 @@
 import ApifyClient from 'apify-client';
 import dotenv from 'dotenv';
+import { normalizePhone } from '../utils/phone.js';
 
 dotenv.config();
 
@@ -26,7 +27,7 @@ export class ApifyIntegration {
   normalizeGoogleMapsResults(items) {
     return items.map(item => ({
       name: item.title || item.name,
-      phone: item.phone || item.phoneNumber,
+      phone: normalizePhone(item.phone || item.phoneNumber),
       email: item.email || null,
       business_name: item.title || item.name,
       address: item.address || item.street,
@@ -53,7 +54,7 @@ export class ApifyIntegration {
   normalizeLinkedInResults(items) {
     return items.map(item => ({
       name: item.name || `${item.firstName} ${item.lastName}`,
-      phone: item.phone || null,
+      phone: normalizePhone(item.phone),
       email: item.email || null,
       business_name: item.company || item.currentCompany,
       address: item.location || null,

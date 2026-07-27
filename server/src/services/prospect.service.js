@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '../config/supabase.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { PROSPECT_STATUS } from '../types/prospectStatus.js';
+import { normalizePhone } from '../utils/phone.js';
 
 const prospectRepo = new ProspectRepository();
 
@@ -16,7 +17,9 @@ export class ProspectService {
   }
 
   async update(id, data) {
-    const updated = await prospectRepo.update(id, data);
+    const normalized = { ...data };
+    if (normalized.phone) normalized.phone = normalizePhone(normalized.phone);
+    const updated = await prospectRepo.update(id, normalized);
     if (!updated) throw new Error('Prospecto no encontrado');
     return updated;
   }
@@ -41,7 +44,9 @@ export class ProspectService {
   }
 
   async create(data) {
-    return prospectRepo.create(data);
+    const normalized = { ...data };
+    if (normalized.phone) normalized.phone = normalizePhone(normalized.phone);
+    return prospectRepo.create(normalized);
   }
 
   async getStats() {

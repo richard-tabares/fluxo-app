@@ -1,5 +1,20 @@
 import { useState, useRef, useEffect, memo } from 'react';
 import { Button } from '../../../shared/components/Button';
+import { MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
+
+function formatTime(msg) {
+  const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
+  if (isNaN(date.getTime())) return '';
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+  const time = date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  if (isToday) return time;
+  if (isYesterday) return `Ayer ${time}`;
+  return `${date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} ${time}`;
+}
 
 export const ChatView = memo(function ChatView({ messages, onSend, prospectName }) {
   const [input, setInput] = useState('');
@@ -49,7 +64,12 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName 
             >
               <p>{msg.content}</p>
               <p className={`text-xs mt-1 ${msg.direction === 'outbound' ? 'text-indigo-200' : 'text-gray-400'}`}>
-                {msg.status}
+                <span>{formatTime(msg)}</span>
+                {msg.direction === 'outbound' && msg.status && (
+                  <span className={`ml-2 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
+                    {MESSAGE_STATUS_LABELS[msg.status]?.label || msg.status}
+                  </span>
+                )}
               </p>
             </div>
           </div>

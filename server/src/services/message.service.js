@@ -6,6 +6,7 @@ import { whatsappSessionService } from '../services/whatsapp.session.service.js'
 import { addAIJob } from '../queues/index.js';
 import { MESSAGE_DIRECTION, MESSAGE_STATUS } from '../types/messageDirection.js';
 import { PROSPECT_STATUS } from '../types/prospectStatus.js';
+import { normalizePhone } from '../utils/phone.js';
 
 const messageRepo = new MessageRepository();
 const conversationRepo = new ConversationRepository();
@@ -58,13 +59,12 @@ export class MessageService {
     }
 
     if (!prospect) {
-      const phone = from.replace('@s.whatsapp.net', '').replace(/^(\d+)$/, (m) => m.includes('+') ? m : m);
-      const searchPhone = phone.startsWith('+') ? phone : `+${phone}`;
+      const phone = normalizePhone(from.replace('@s.whatsapp.net', ''));
 
       const { data: prospects } = await supabaseAdmin
         .from('prospects')
         .select('*')
-        .or(`phone.eq.${phone},phone.eq.${searchPhone}`);
+        .eq('phone', phone);
 
       if (prospects?.length) {
         prospect = prospects[0];

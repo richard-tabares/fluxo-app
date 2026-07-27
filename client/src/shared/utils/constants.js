@@ -28,6 +28,15 @@ export const CAMPAIGN_STATUS_LABELS = {
   [CAMPAIGN_STATUS.COMPLETED]: { label: 'Completada', color: 'bg-blue-100 text-blue-800' },
 };
 
+export const MESSAGE_STATUS_LABELS = {
+  sending:   { label: 'Enviando',   color: 'text-yellow-500' },
+  pending:   { label: 'Pendiente',  color: 'text-gray-400' },
+  sent:      { label: 'Enviado',    color: 'text-indigo-200' },
+  delivered: { label: 'Entregado',  color: 'text-green-400' },
+  read:      { label: 'Leído',      color: 'text-blue-400' },
+  failed:    { label: 'Fallido',    color: 'text-red-400' },
+};
+
 export const SOURCE_LABELS = {
   google_maps: 'Google Maps',
   linkedin: 'LinkedIn',
