@@ -2,10 +2,10 @@ import { Worker } from 'bullmq';
 import Ioredis from 'ioredis';
 import dotenv from 'dotenv';
 import { OpenAIIntegration } from '../integrations/openai.client.js';
-import { WhatsAppClient } from '../integrations/whatsapp.client.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { ConversationRepository } from '../repositories/conversation.repository.js';
 import { SettingsRepository } from '../repositories/settings.repository.js';
+import { whatsappSessionService } from '../services/whatsapp.session.service.js';
 import { PROSPECT_STATUS } from '../types/prospectStatus.js';
 
 dotenv.config();
@@ -28,15 +28,20 @@ const INTENT_TO_STATUS = {
 async function notifyAdmin(prospect, messageContent) {
   try {
     const settings = await settingsRepo.get();
-    if (!settings?.admin_phone || !settings?.whatsapp_phone_id || !settings?.whatsapp_token) {
-      console.log('[AIWorker] Admin notification skipped: admin_phone or WhatsApp credentials not configured');
+    if (!settings?.admin_phone) {
+      console.log('[AIWorker] Admin notification skipped: admin_phone not configured');
       return;
     }
 
-    const waClient = new WhatsAppClient(settings.whatsapp_phone_id, settings.whatsapp_token);
-    const text = `🔔 *Prospecto interesado*\n\n*Nombre:* ${prospect.name || '—'}\n*Negocio:* ${prospect.business_name || '—'}\n*Teléfono:* ${prospect.phone || '—'}\n*Mensaje:* "${messageContent}"`;
+    const sessionId = whatsappSessionService.getFirstActiveSessionId();
+    if (!sessionId) {
+      console.log('[AIWorker] Admin notification skipped: no active WhatsApp session');
+      return;
+    }
 
-    await waClient.sendMessage(settings.admin_phone, text);
+    const text = `🔔 Prospecto interesado\nNombre: ${prospect.name || '—'}\nNegocio: ${prospect.business_name || '—'}\nTeléfono: ${prospect.phone || '—'}\nMensaje: "${messageContent}"`;
+
+    await whatsappSessionService.sendMessage(settings.admin_phone, text, sessionId);
     console.log(`[AIWorker] Admin notified about prospect ${prospect.id}`);
   } catch (err) {
     console.error(`[AIWorker] Error notifying admin:`, err.message);

@@ -21,7 +21,8 @@ export function CampaignForm({ initial, onSave }) {
     },
     message_config: {
       dailyLimit: 100,
-      delayBetweenMessages: 5,
+      delayMinMinutes: 3,
+      delayMaxMinutes: 6,
       delayBetweenSameLead: 60,
       aiAutoStatusChange: true,
     },
@@ -176,15 +177,27 @@ export function CampaignForm({ initial, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tiempo entre mensajes (segundos)</label>
-            <input
-              type="number"
-              value={form.message_config.delayBetweenMessages}
-              onChange={e => updateMessageConfig('delayBetweenMessages', parseInt(e.target.value) || 0)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-              min={1}
-              max={3600}
-            />
+            <label className="block text-sm font-medium text-gray-700 mb-1">Tiempo entre mensajes (minutos, aleatorio)</label>
+            <div className="flex gap-2 items-center">
+              <input
+                type="number"
+                value={form.message_config.delayMinMinutes}
+                onChange={e => updateMessageConfig('delayMinMinutes', parseInt(e.target.value) || 0)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                min={1}
+                max={60}
+              />
+              <span className="text-gray-400">a</span>
+              <input
+                type="number"
+                value={form.message_config.delayMaxMinutes}
+                onChange={e => updateMessageConfig('delayMaxMinutes', parseInt(e.target.value) || 0)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                min={1}
+                max={60}
+              />
+              <span className="text-sm text-gray-500">min</span>
+            </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Tiempo entre mensajes al mismo lead (minutos)</label>

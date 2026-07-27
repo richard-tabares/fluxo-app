@@ -1,10 +1,9 @@
 import { Worker } from 'bullmq';
 import Ioredis from 'ioredis';
 import dotenv from 'dotenv';
-import { WhatsAppClient } from '../integrations/whatsapp.client.js';
-import { SettingsRepository } from '../repositories/settings.repository.js';
 import { MessageRepository } from '../repositories/message.repository.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
+import { whatsappSessionService } from '../services/whatsapp.session.service.js';
 import { PROSPECT_STATUS } from '../types/prospectStatus.js';
 import { MESSAGE_STATUS } from '../types/messageDirection.js';
 
@@ -14,7 +13,6 @@ const connection = new Ioredis(process.env.REDIS_URL || 'redis://localhost:6379'
   maxRetriesPerRequest: null,
 });
 
-const settingsRepo = new SettingsRepository();
 const messageRepo = new MessageRepository();
 const prospectRepo = new ProspectRepository();
 
@@ -22,8 +20,6 @@ const worker = new Worker('message-queue', async (job) => {
   const { prospectId, content } = job.data;
 
   try {
-    const settings = await settingsRepo.get();
-    const waClient = new WhatsAppClient(settings.whatsapp_phone_id, settings.whatsapp_token);
     const prospect = await prospectRepo.findById(prospectId);
 
     if (!prospect?.phone) {
@@ -35,6 +31,11 @@ const worker = new Worker('message-queue', async (job) => {
       return { skipped: true, prospectId, reason: `status is ${prospect.status}` };
     }
 
+    const sessionId = whatsappSessionService.getFirstActiveSessionId();
+    if (!sessionId) {
+      throw new Error('No hay sesión de WhatsApp activa');
+    }
+
     const message = await messageRepo.create({
       prospect_id: prospectId,
       campaign_id: prospect.campaign_id,
@@ -44,8 +45,8 @@ const worker = new Worker('message-queue', async (job) => {
       ai_generated: true,
     });
 
-    const result = await waClient.sendMessage(prospect.phone, content);
-    const waMessageId = result?.messages?.[0]?.id;
+    const result = await whatsappSessionService.sendMessage(prospect.phone, content, sessionId);
+    const waMessageId = result?.waMessageId || result?.key?.id;
 
     await messageRepo.updateStatus(message.id, MESSAGE_STATUS.SENT, waMessageId);
     await prospectRepo.update(prospectId, {

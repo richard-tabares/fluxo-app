@@ -91,6 +91,11 @@ class WhatsAppSessionService {
     return this.userSessions.get(userId);
   }
 
+  getFirstActiveSessionId() {
+    const sessions = Array.from(this.activeConnections.keys());
+    return sessions.length > 0 ? sessions[0] : null;
+  }
+
   addQRStream(sessionId, res) {
     if (!this.qrStreams.has(sessionId)) {
       this.qrStreams.set(sessionId, []);

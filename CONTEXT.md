@@ -5,12 +5,12 @@
 - **Server**: Express + ESM (`"type": "module"`), entry `server/src/app.js`, port 3001
 - **Client**: React 19 + Vite + Tailwind v4, entry `client/src/main.jsx`, dev port 5173, proxies `/api` → localhost:3001
 - **Database**: Supabase local (CLI), project `prospectai`, port 54421
-- **WhatsApp**: two integrations — Baileys (self-hosted, primary) and Cloud API (webhook, secondary)
+- **WhatsApp**: Baileys (self-hosted) — única integración. Cloud API eliminado completamente.
 
 ## Dev commands
 
 ```sh
-# Server (with auto-reload)
+# Server (with auto-reload + workers in same process)
 cd server && npm run dev
 
 # Client
@@ -30,7 +30,7 @@ supabase db query --workdir . "SELECT ..."
 
 ## Key structural facts
 
-- **Workers** (`server/src/workers/`): BullMQ jobs (`message.worker.js`, `scraping.worker.js`, `ai.worker.js`)
+- **Workers** (`server/src/workers/`): BullMQ jobs, se importan en `app.js` y corren en el mismo proceso que Express
 - **Integrations**: Baileys socket + auth store via Supabase (`whatsapp.auth.supabase.js`), Cloud API webhook at `POST /api/webhooks/whatsapp`
 - **Real-time**: SSE for WhatsApp QR/status stream (`/api/whatsapp/session/qr-stream/:sessionId`); Supabase Realtime for message updates (subscription in `useConversation`)
 - **Routes**: 10 route files in `server/src/routes/`, all under `/api/`
@@ -69,13 +69,20 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
-- `feat(server)`: configurar envío masivo de campañas — endpoint `POST /:id/send-messages`, worker `campaign.worker.js`, dailyLimit/delayBetweenMessages/delayBetweenSameLead en `message_config`; skip prospectos no-`new` en `message.worker.js`; auto-update de prospect status + notify admin en `ai.worker.js` según intent; cache `campaignsById` en campaignStore; handler PGRST116 en campaign repository
+- `refactor(server)`: eliminar Cloud API por completo — workers corren en mismo proceso que Express; `message.worker.js` y `ai.worker.js` envían vía Baileys; eliminar `WhatsAppClient`, webhook routes, whatsapp routes, settings `whatsapp_phone_id`/`whatsapp_token`; agregar `getFirstActiveSessionId()` en `WhatsAppSessionService`
+- `refactor(client)`: eliminar componente `WhatsAppConfig` (no usado)
+- `feat(migrations)`: `20260725120200_drop_cloud_api_settings.sql`
+- `feat(client)`: indicador de estado WhatsApp (`WhatsAppStatusIndicator`) en Sidebar; flag `ai_generated` al enviar mensajes desde modal IA
+- `fix(server)`: validar sesión WhatsApp conectada antes de enviar mensaje individual (retorna 400 si no hay QR escaneado)
+- `fix(client)`: mejorar filtrado de mensaje optimista en fallo de envío (evitar duplicados por content+direction)
+- `chore(server)`: workers consolidados en `server/src/workers/index.js`, importados desde `app.js`
+- `feat(server)`: configurar envío masivo de campañas — endpoint `POST /:id/send-messages`, worker `campaign.worker.js`, dailyLimit/delayBetweenMessages/delayBetweenSameLead en `message_config`; skip prospectos no-`new` en `message.worker.js`; auto-update de prospect status + notify admin en `ai.worker.js` según intent
 - `feat(client)`: formulario `message_config` en CampaignForm; auto-scroll en ChatView; suscripción Realtime a UPDATE events en conversationStore; campo admin_phone en SettingsPage
-- `fix(server)`: AI generation — max_tokens 300→1000 para modelo reasoning (deepseek-v4-flash agotaba presupuesto en pensamiento interno); retry con backoff (2 reintentos, jitter); guard null content; logging finish_reason/usage
+- `fix(server)`: AI generation — max_tokens 300→1000 para modelo reasoning; retry con backoff (2 reintentos, jitter); guard null content; logging finish_reason/usage
 - `fix(client)`: AI modal — reemplazar alert por Toast; selector de tono (professional/casual/formal); limpiar aiMessage al cerrar modal; manejar respuesta vacía de IA
 - `feat(migrations)`: `20260725120000_add_campaign_message_config.sql`, `20260725120100_add_admin_phone_to_settings.sql`
 - `perf(client)`: implementar Zustand stores (auth, leads, campaigns, conversation, UI/Toast) reemplazando React Context + useState local; code splitting con `React.lazy` en todas las páginas; debounce 300ms en LeadFilters; envío optimista de mensajes sin re-fetch
-- `perf(server)`: autenticación JWT local vía `supabase.auth.getUser()`; `getStats()` solo descarga columnas `status,source`; `findById` usa `messages(count)` en vez de eager-load; eliminar doble query (findById+update) en writes; paralelizar `generateBulkMessages` con concurrencia=5; mover sendBulk a BullMQ workers; mover análisis IA a `ai-queue` worker; hacer conexiones Redis lazy con `lazyConnect: true`; scoper store del rate limiter por instancia; activar rate limiter en todas las rutas; eliminar webhook duplicado
+- `perf(server)`: autenticación JWT local vía `supabase.auth.getUser()`; `getStats()` solo descarga columnas `status,source`; `findById` usa `messages(count)` en vez de eager-load; eliminar doble query (findById+update) en writes; paralelizar `generateBulkMessages` con concurrencia=5; mover sendBulk a BullMQ workers; mover análisis IA a `ai-queue` worker; hacer conexiones Redis lazy con `lazyConnect: true`
 - `feat(server)`: endpoint `POST /prospects` para crear lead manualmente; fuente `manual` en `SOURCE_LABELS`
 - `fix(client)`: reemplazar `window.location.reload/href` por optimistic updates + toast + `useNavigate`; arreglar Toast (era object, ahora componente funcional)
 - `chore`: instalar `zustand`; eliminar `recharts` (client) y `qrcode` (server) como dependencias muertas

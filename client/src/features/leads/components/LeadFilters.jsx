@@ -1,9 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import { PROSPECT_STATUS } from '../../../shared/utils/constants';
+import { useCampaignStore } from '../../campaigns/stores/campaignStore';
 
 export function LeadFilters({ filters, onChange }) {
   const [local, setLocal] = useState(filters);
   const timerRef = useRef(null);
+  const campaigns = useCampaignStore((s) => s.campaigns);
+  const fetchCampaigns = useCampaignStore((s) => s.fetchCampaigns);
+
+  useEffect(() => {
+    fetchCampaigns();
+  }, [fetchCampaigns]);
 
   useEffect(() => {
     setLocal(filters);
@@ -46,6 +53,16 @@ export function LeadFilters({ filters, onChange }) {
         <option value="">Todas las fuentes</option>
         <option value="google_maps">Google Maps</option>
         <option value="linkedin">LinkedIn</option>
+      </select>
+      <select
+        value={local.campaign_id || ''}
+        onChange={e => handleChange('campaign_id', e.target.value)}
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+      >
+        <option value="">Todas las campañas</option>
+        {campaigns.map((c) => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
       </select>
     </div>
   );

@@ -7,6 +7,23 @@ function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
 
+function safeJsonParse(raw) {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const cleaned = raw
+      .replace(/```json?\s*/gi, '')
+      .replace(/```/g, '')
+      .replace(/([{,]\s*)(\w+)(\s*:)/g, '$1"$2"$3')
+      .trim();
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      return null;
+    }
+  }
+}
+
 export class OpenAIIntegration {
   constructor(apiKey) {
     this.client = new OpenAI({
@@ -100,7 +117,15 @@ Solo responde con el JSON, sin explicaciones.`;
       response_format: { type: 'json_object' },
     });
 
-    return JSON.parse(response.choices[0].message.content);
+    const parsed = safeJsonParse(response.choices[0].message.content);
+    if (parsed) return parsed;
+    return {
+      sentiment: 'neutral',
+      intent: 'not_sure',
+      summary: 'No se pudo analizar la respuesta',
+      score: 0,
+      suggested_next_action: 'wait',
+    };
   }
 
   async variateTemplate(template, variations = 3) {
@@ -163,6 +188,12 @@ Solo responde con el JSON.`;
       response_format: { type: 'json_object' },
     });
 
-    return JSON.parse(response.choices[0].message.content);
+    const parsed = safeJsonParse(response.choices[0].message.content);
+    if (parsed) return parsed;
+    return {
+      message: 'Hola, ¿qué te pareció la información que te compartí?',
+      timing: 'wait_3_days',
+      reason: 'No se pudo analizar la sugerencia de la IA',
+    };
   }
 }

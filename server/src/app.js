@@ -9,11 +9,9 @@ import campaignRoutes from './routes/campaign.routes.js';
 import prospectRoutes from './routes/prospect.routes.js';
 import messageRoutes from './routes/message.routes.js';
 import scrapingRoutes from './routes/scraping.routes.js';
-import whatsappRoutes from './routes/whatsapp.routes.js';
 import whatsappSessionRoutes from './routes/whatsapp.session.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
-import webhookRoutes from './routes/webhook.routes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.middleware.js';
 import { rateLimiter } from './middleware/rateLimiter.middleware.js';
 
@@ -34,15 +32,12 @@ app.use('/api/prospects', rateLimiter({ windowMs: 60000, max: 60 }), prospectRou
 app.use('/api/messages', rateLimiter({ windowMs: 60000, max: 60 }), messageRoutes);
 app.use('/api/scraping', rateLimiter({ windowMs: 60000, max: 20 }), scrapingRoutes);
 app.use('/api/whatsapp/session', rateLimiter({ windowMs: 60000, max: 40 }), whatsappSessionRoutes);
-app.use('/api/whatsapp', rateLimiter({ windowMs: 60000, max: 40 }), whatsappRoutes);
 app.use('/api/ai', rateLimiter({ windowMs: 60000, max: 60 }), aiRoutes);
 app.use('/api/settings', rateLimiter({ windowMs: 60000, max: 40 }), settingsRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
-
-app.use('/api/webhooks/whatsapp', webhookRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
@@ -51,6 +46,8 @@ if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
     console.log(`[Server] ProspectAI running on port ${PORT}`);
     console.log(`[Server] Health: http://localhost:${PORT}/api/health`);
+    import('./workers/index.js')
+      .catch(err => console.error('[Workers] Failed to start:', err.message));
   });
 }
 

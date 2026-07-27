@@ -18,7 +18,8 @@ const messageRepo = new MessageRepository();
 
 const DEFAULT_CONFIG = {
   dailyLimit: 100,
-  delayBetweenMessages: 5000,
+  delayMinMinutes: 3,
+  delayMaxMinutes: 6,
   delayBetweenSameLead: 60000,
   aiAutoStatusChange: true,
 };
@@ -68,7 +69,9 @@ const worker = new Worker('campaign-queue', async (job) => {
       console.log(`[CampaignWorker] Encolado mensaje para ${prospect.name} (${sent}/${toSend.length})`);
 
       if (sent < toSend.length) {
-        await delay(config.delayBetweenMessages);
+        const minMs = (config.delayMinMinutes || 3) * 60 * 1000;
+        const maxMs = (config.delayMaxMinutes || 6) * 60 * 1000;
+        await delay(Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs);
       }
     }
 

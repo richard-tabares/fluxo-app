@@ -6,12 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon src/app.js",
-    "start": "node src/app.js",
-    "workers": "node src/workers/index.js",
-    "worker:message": "node src/workers/message.worker.js",
-    "worker:scraping": "node src/workers/scraping.worker.js",
-    "worker:ai": "node src/workers/ai.worker.js",
-    "worker:campaign": "node src/workers/campaign.worker.js"
+    "start": "node src/app.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",

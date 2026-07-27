@@ -113,7 +113,7 @@ export function CampaignDetailPage() {
           <h3 className="font-semibold text-gray-900 mb-3">Configuración de envío</h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <p><span className="text-gray-500">Límite diario:</span> {campaignDetail.message_config.dailyLimit ?? 100} mensajes</p>
-            <p><span className="text-gray-500">Tiempo entre mensajes:</span> {campaignDetail.message_config.delayBetweenMessages ?? 5} segundos</p>
+            <p><span className="text-gray-500">Tiempo entre mensajes:</span> {campaignDetail.message_config.delayMinMinutes ?? 3} a {campaignDetail.message_config.delayMaxMinutes ?? 6} minutos (aleatorio)</p>
             <p><span className="text-gray-500">Tiempo entre mensajes (mismo lead):</span> {campaignDetail.message_config.delayBetweenSameLead ?? 60} minutos</p>
             <p><span className="text-gray-500">Cambio de estado por IA:</span> {campaignDetail.message_config.aiAutoStatusChange !== false ? 'Activado' : 'Desactivado'}</p>
           </div>
