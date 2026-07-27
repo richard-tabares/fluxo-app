@@ -4,10 +4,11 @@
 -[] Agregar lead desde un archivo CSV
 
 ## Por hacer
--[] nueva funcion que permita escoger la ubicacion en la campaña predefinido, ejemplo, Remedios, Antioquia, que cuando yo empiece a copiar vaya sugiriendo lugares
+-[] variar mensajes automaticos enviados al usuario desde el boton enviar mensajes a prospectos
 
 
 ## En progreso
+-[] nueva funcion que permita escoger la ubicacion en la campaña predefinido, ejemplo, Remedios, Antioquia, que cuando yo empiece a copiar vaya sugiriendo lugares disponibles
 
 
 ## Finalizado

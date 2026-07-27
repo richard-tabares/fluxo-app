@@ -69,6 +69,10 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `feat(client)`: modal de confirmación en "Enviar mensajes a prospectos" en CampaignDetailPage; historial de mensajes recientes y botón eliminar con modal en LeadDetailPage
+- `fix(client)`: extraer `err.response?.data?.error` en todos los catch de CampaignDetailPage para mostrar mensajes reales del servidor
+- `feat(server)`: validar prospectos nuevos y límite diario en `campaign.controller.sendMessages` antes de encolar job BullMQ; response enriquecida con `{totalNew, toSend, sentToday, dailyLimit}`
+- `feat(client)`: `deleteLead` en leadStore y leadService con optimistic update
 - `feat(server/utils)`: crear `normalizePhone()` en `phone.js` — elimina todo excepto dígitos
 - `feat(server)`: normalizar teléfono en Apify (Google Maps + LinkedIn), prospect create/update y migración SQL para datos existentes
 - `feat(client)`: mostrar hora formateada y etiquetas de estado (enviado/entregado/leído/fallido) en ChatView

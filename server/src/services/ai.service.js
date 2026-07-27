@@ -63,6 +63,10 @@ export class AIService {
     return analysis;
   }
 
+  async generateTemplate(instructions, tone) {
+    return this.ai.generateTemplate(instructions, tone);
+  }
+
   async variateTemplate(template, count) {
     return this.ai.variateTemplate(template, count);
   }

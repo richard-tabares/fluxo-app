@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../shared/components/Button';
+import { LocationAutocomplete } from '../../../shared/components/LocationAutocomplete';
 import { useCampaignStore } from '../stores/campaignStore';
+import { generateTemplate } from '../services/campaignService';
+import { useUIStore } from '../../../shared/stores/uiStore';
 
 export function CampaignForm({ initial, onSave }) {
   const navigate = useNavigate();
@@ -28,6 +31,9 @@ export function CampaignForm({ initial, onSave }) {
     },
   });
   const [saving, setSaving] = useState(false);
+  const [tone, setTone] = useState('professional');
+  const [aiLoading, setAiLoading] = useState(false);
+  const addToast = useUIStore((s) => s.addToast);
 
   function updateField(key, value) {
     setForm(prev => ({ ...prev, [key]: value }));
@@ -63,6 +69,24 @@ export function CampaignForm({ initial, onSave }) {
   function removeSearchString(index) {
     const strings = form.search_config.searchStrings.filter((_, i) => i !== index);
     setForm(prev => ({ ...prev, search_config: { ...prev.search_config, searchStrings: strings } }));
+  }
+
+  async function handleImprove() {
+    const instructions = form.message_template.trim() || 'Genera un template de prospección B2B personalizable con placeholders';
+    setAiLoading(true);
+    try {
+      const data = await generateTemplate(instructions, tone);
+      if (data?.template) {
+        updateField('message_template', data.template);
+        addToast('Template mejorado con IA', 'success');
+      } else {
+        addToast('La IA no generó un template. Intenta de nuevo.', 'warning');
+      }
+    } catch (err) {
+      addToast('Error: ' + (err.response?.data?.error || err.message), 'error');
+    } finally {
+      setAiLoading(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -129,12 +153,10 @@ export function CampaignForm({ initial, onSave }) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Ubicación</label>
-          <input
-            type="text"
+          <LocationAutocomplete
             value={form.search_config.location}
-            onChange={e => updateSearchConfig('location', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-            placeholder="Ej: Ciudad de México"
+            onChange={val => updateSearchConfig('location', val)}
+            placeholder="Ej: Remedios, Antioquia"
           />
         </div>
         <div>
@@ -157,9 +179,23 @@ export function CampaignForm({ initial, onSave }) {
           onChange={e => updateField('message_template', e.target.value)}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
           rows={4}
-          placeholder="Hola {{name}}, vi que tienes {{business_name}} en {{location}}..."
+          placeholder="Hola {{name}}, vi que tienes {{business_name}}..."
         />
-        <p className="text-xs text-gray-400 mt-1">Usa {'{{name}}'}, {'{{business_name}}'}, {'{{location}}'} para personalizar</p>
+        <p className="text-xs text-gray-400 mt-1">Usa {'{{name}}'} y {'{{business_name}}'} para personalizar</p>
+        <div className="flex items-center gap-2 mt-2">
+          <Button type="button" size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading}>
+            {aiLoading ? 'Mejorando...' : '✨ Mejorar'}
+          </Button>
+          <select
+            value={tone}
+            onChange={e => setTone(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="professional">Profesional</option>
+            <option value="casual">Casual</option>
+            <option value="formal">Formal</option>
+          </select>
+        </div>
       </div>
 
       <div className="border-t pt-6">
@@ -232,6 +268,7 @@ export function CampaignForm({ initial, onSave }) {
           Cancelar
         </Button>
       </div>
+
     </form>
   );
 }

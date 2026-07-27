@@ -47,6 +47,20 @@ export class AIController {
     }
   }
 
+  async generateTemplate(req, res, next) {
+    try {
+      const { instructions, tone } = req.body;
+      if (!instructions) return res.status(400).json({ error: 'Instrucciones requeridas' });
+      const settings = await settingsRepo.get();
+      const aiService = new AIService(settings.openai_api_key);
+      const template = await aiService.generateTemplate(instructions, tone);
+      res.json({ template });
+    } catch (error) {
+      console.error('[AIController] generateTemplate error:', error.message);
+      next(error);
+    }
+  }
+
   async variateTemplate(req, res, next) {
     try {
       const { template, count } = req.body;

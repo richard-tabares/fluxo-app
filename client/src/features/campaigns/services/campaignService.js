@@ -38,3 +38,8 @@ export async function sendCampaignMessages(id) {
   const { data } = await api.post(`/campaigns/${id}/send-messages`);
   return data;
 }
+
+export async function generateTemplate(instructions, tone) {
+  const { data } = await api.post('/ai/generate-template', { instructions, tone });
+  return data;
+}

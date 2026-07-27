@@ -128,6 +128,35 @@ Solo responde con el JSON, sin explicaciones.`;
     };
   }
 
+  async generateTemplate(instructions, tone = 'professional') {
+    const toneLabel = tone === 'professional' ? 'Profesional pero amigable' : tone === 'casual' ? 'Casual y cercano' : 'Formal';
+    const prompt = `Eres un copywriter de ventas B2B. Genera un template de mensaje de WhatsApp para una campaña de prospección.
+
+Instrucciones del usuario: "${instructions}"
+
+Tono: ${toneLabel}
+
+Reglas:
+- El template DEBE incluir placeholders como {{name}} y {{business_name}} donde corresponda. NO incluyas {{location}}
+- Máximo 300 caracteres
+- Debe sonar natural, no a spam
+- Incluye una pregunta al final para incentivar respuesta
+- No uses emojis
+- Responde SOLO con el template, sin introducción ni etiquetas`;
+
+    const content = await this._callWithRetry({
+      model: 'deepseek-v4-flash',
+      messages: [
+        { role: 'system', content: 'Eres un copywriter de ventas B2B experto en mensajes de WhatsApp.' },
+        { role: 'user', content: prompt },
+      ],
+      max_tokens: 1000,
+      temperature: 0.8,
+    });
+
+    return content.trim();
+  }
+
   async variateTemplate(template, variations = 3) {
     const prompt = `Genera ${variations} variaciones del siguiente mensaje de WhatsApp para prospección de clientes. Cada variación debe ser única en estructura pero mantener el mismo significado.
 
