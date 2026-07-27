@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getLeads, getLead, updateLead, updateLeadStatus, bulkUpdateLeads, createLead } from '../services/leadService';
+import { getLeads, getLead, updateLead, updateLeadStatus, bulkUpdateLeads, createLead, deleteLead as deleteLeadApi } from '../services/leadService';
 
 export const useLeadStore = create((set, get) => ({
   leads: [],
@@ -86,5 +86,10 @@ export const useLeadStore = create((set, get) => ({
     await createLead(data);
     set({ page: 1 });
     get().fetchLeads(get().filters);
+  },
+
+  deleteLead: async (id) => {
+    await deleteLeadApi(id);
+    set((s) => ({ leads: s.leads.filter((l) => l.id !== id) }));
   },
 }));

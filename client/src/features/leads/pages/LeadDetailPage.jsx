@@ -1,22 +1,51 @@
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLeadDetail } from '../hooks/useLeads';
 import { useLeadStore } from '../stores/leadStore';
 import { useUIStore } from '../../../shared/stores/uiStore';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Button } from '../../../shared/components/Button';
+import { Modal } from '../../../shared/components/Modal';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
-import { PROSPECT_STATUS_LABELS, SOURCE_LABELS } from '../../../shared/utils/constants';
+import { PROSPECT_STATUS_LABELS, SOURCE_LABELS, MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
 import { formatDate } from '../../../shared/utils/formatters';
+import { getConversation } from '../../../features/messaging/services/messageService';
+
+function formatTime(msg) {
+  const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
+  if (isNaN(date.getTime())) return '';
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+  const time = date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  if (isToday) return time;
+  if (isYesterday) return `Ayer ${time}`;
+  return `${date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} ${time}`;
+}
 
 export function LeadDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { lead, loading, setLead } = useLeadDetail(id);
   const updateStatus = useLeadStore((s) => s.updateStatus);
+  const deleteLead = useLeadStore((s) => s.deleteLead);
   const addToast = useUIStore((s) => s.addToast);
 
-  if (loading) return <LoadingSpinner />;
-  if (!lead) return <p className="text-gray-500">Lead no encontrado</p>;
+  const [messages, setMessages] = useState([]);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    setMessagesLoading(true);
+    getConversation(id)
+      .then(setMessages)
+      .catch(() => {})
+      .finally(() => setMessagesLoading(false));
+  }, [id]);
 
   async function handleStatusChange(status) {
     try {
@@ -28,6 +57,25 @@ export function LeadDetailPage() {
       addToast('Error al cambiar estado: ' + err.message, 'error');
     }
   }
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteLead(id);
+      addToast('Lead eliminado', 'success');
+      navigate('/leads');
+    } catch (err) {
+      addToast('Error al eliminar: ' + err.message, 'error');
+    } finally {
+      setDeleting(false);
+      setShowDeleteModal(false);
+    }
+  }
+
+  if (loading) return <LoadingSpinner />;
+  if (!lead) return <p className="text-gray-500">Lead no encontrado</p>;
+
+  const recentMessages = messages.slice(-5);
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -67,6 +115,47 @@ export function LeadDetailPage() {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+        <h3 className="font-semibold text-gray-900 mb-3">Conversación reciente</h3>
+        {messagesLoading ? (
+          <p className="text-sm text-gray-400">Cargando mensajes...</p>
+        ) : recentMessages.length === 0 ? (
+          <p className="text-sm text-gray-400">No hay mensajes aún.</p>
+        ) : (
+          <div className="space-y-3 max-h-72 overflow-y-auto">
+            {recentMessages.map((msg) => (
+              <div key={msg.id} className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-[80%] px-4 py-2 rounded-2xl text-sm ${
+                    msg.direction === 'outbound'
+                      ? 'bg-indigo-600 text-white rounded-br-sm'
+                      : 'bg-gray-100 text-gray-900 rounded-bl-sm'
+                  }`}
+                >
+                  <p>{msg.content}</p>
+                  <p className={`text-xs mt-1 ${msg.direction === 'outbound' ? 'text-indigo-200' : 'text-gray-400'}`}>
+                    <span>{formatTime(msg)}</span>
+                    {msg.direction === 'outbound' && msg.status && (
+                      <span className={`ml-2 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
+                        {MESSAGE_STATUS_LABELS[msg.status]?.label || msg.status}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {messages.length > 5 && (
+          <button
+            onClick={() => navigate(`/messages?prospect=${lead.id}`)}
+            className="mt-3 text-sm text-indigo-600 hover:text-indigo-500 font-medium"
+          >
+            Ver conversación completa →
+          </button>
+        )}
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
         <h3 className="font-semibold text-gray-900 mb-3">Cambiar estado</h3>
         <div className="flex flex-wrap gap-2">
           {Object.entries(PROSPECT_STATUS_LABELS).map(([status, config]) => (
@@ -82,16 +171,38 @@ export function LeadDetailPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-        <h3 className="font-semibold text-gray-900 mb-3">Datos originales (scraping)</h3>
-        <pre className="text-xs text-gray-600 bg-gray-50 p-3 rounded-lg max-h-60 overflow-y-auto">
-          {JSON.stringify(lead.scraped_data, null, 2)}
-        </pre>
+      {lead.scraped_data && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+          <h3 className="font-semibold text-gray-900 mb-3">Datos originales (scraping)</h3>
+          <pre className="text-xs text-gray-600 bg-gray-50 p-3 rounded-lg max-h-60 overflow-y-auto">
+            {JSON.stringify(lead.scraped_data, null, 2)}
+          </pre>
+        </div>
+      )}
+
+      <div className="flex gap-3">
+        <Button onClick={() => navigate(`/messages?prospect=${lead.id}`)}>
+          Enviar mensaje
+        </Button>
+        <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
+          Eliminar lead
+        </Button>
       </div>
 
-      <Button onClick={() => navigate(`/messages?prospect=${lead.id}`)}>
-        Enviar mensaje
-      </Button>
+      <Modal open={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Eliminar lead">
+        <p className="text-sm text-gray-600 mb-4">
+          ¿Estás seguro de eliminar este lead? También se eliminarán todos sus mensajes y análisis.
+          Esta acción no se puede deshacer.
+        </p>
+        <div className="flex justify-end gap-3">
+          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+            Cancelar
+          </Button>
+          <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+            {deleting ? 'Eliminando...' : 'Eliminar'}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -29,3 +29,7 @@ export async function updateLeadStatus(id, status) {
   const { data } = await api.patch(`/prospects/${id}/status`, { status });
   return data;
 }
+
+export async function deleteLead(id) {
+  await api.delete(`/prospects/${id}`);
+}

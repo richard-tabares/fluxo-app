@@ -1,8 +1,12 @@
 import { CampaignService } from '../services/campaign.service.js';
 import { addCampaignJob } from '../queues/index.js';
 import { whatsappSessionService } from '../services/whatsapp.session.service.js';
+import { ProspectRepository } from '../repositories/prospect.repository.js';
+import { MessageRepository } from '../repositories/message.repository.js';
 
 const campaignService = new CampaignService();
+const prospectRepo = new ProspectRepository();
+const messageRepo = new MessageRepository();
 
 export class CampaignController {
   async findAll(req, res, next) {
@@ -71,8 +75,41 @@ export class CampaignController {
       if (!sessionId) {
         return res.status(400).json({ error: 'No hay sesión de WhatsApp activa. Escanea el QR primero.' });
       }
+
+      const { total: newProspects } = await prospectRepo.findAll({
+        campaign_id: req.params.id,
+        status: 'new',
+        page: 1,
+        limit: 1,
+      });
+
+      if (newProspects === 0) {
+        return res.status(400).json({ error: 'No hay prospectos nuevos para enviar mensajes' });
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const sentToday = await messageRepo.countByCampaignSince(req.params.id, today.toISOString());
+      const dailyLimit = campaign.message_config?.dailyLimit ?? 100;
+      const available = dailyLimit - sentToday;
+
+      if (available <= 0) {
+        return res.status(400).json({
+          error: `Límite diario alcanzado (${sentToday}/${dailyLimit}). Intenta de nuevo mañana.`,
+        });
+      }
+
+      const toSend = Math.min(newProspects, available);
       await addCampaignJob({ campaignId: req.params.id });
-      res.json({ queued: true, campaignId: req.params.id });
+
+      res.json({
+        queued: true,
+        campaignId: req.params.id,
+        totalNew: newProspects,
+        toSend,
+        sentToday,
+        dailyLimit,
+      });
     } catch (error) {
       next(error);
     }

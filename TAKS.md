@@ -5,19 +5,19 @@
 
 ## Por hacer
 -[] nueva funcion que permita escoger la ubicacion en la campaña predefinido, ejemplo, Remedios, Antioquia, que cuando yo empiece a copiar vaya sugiriendo lugares
--[] dentro del lead debeberia aparecer el historial de mensajes recientes enviados, recibidos
--[] dentro de lead debe haber un boton para eliminar el lead
--[] en la seccion de leads agregar filto de campaña
--[] cuando se usa el boton de enviar mensaje a todos leads deberia aparecer un modal de confirmacion, para evitar que se envie por error
--[] cunado se usa el boton de enviar mensaje a todos leads aparece el mensaje en cada conversacion?
+
 
 ## En progreso
 
 
 ## Finalizado
--[] cambia estado de los mensajes por enviado, entregado, leido, respondido, error etc
--[] los mensajes debe tener la hora de envio y la hora de respuesta
--[] normalizar telefonos antes de guarda en db quitar espacios y + solo dejas numeros
+-[x] cuando se usa el boton de enviar mensaje a todos leads deberia aparecer un modal de confirmacion, para evitar que se envie por error
+-[x] dentro del lead debeberia aparecer el historial de mensajes recientes enviados, recibidos
+-[x] dentro de lead debe haber un boton para eliminar el lead
+-[x] en la seccion de leads agregar filto de campaña
+-[x] cambia estado de los mensajes por enviado, entregado, leido, respondido, error etc
+-[x] los mensajes debe tener la hora de envio y la hora de respuesta
+-[x] normalizar telefonos antes de guarda en db quitar espacios y + solo dejas numeros
 -[x] hay delay al escribir mensaje en el campos de template con IA, revisar que puede estar pasando
 -[x] papginacion en la seccion leads
 -[x] cuando envio mensaje a usuario, a veces se queda en pending para que se vea el estado real de mensaje debo actualizar la pagina

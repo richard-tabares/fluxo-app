@@ -23,6 +23,7 @@ export function CampaignDetailPage() {
   const [scraping, setScraping] = useState(false);
   const [sending, setSending] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showSendConfirm, setShowSendConfirm] = useState(false);
 
   if (loading) return <LoadingSpinner />;
   if (!campaignDetail) return <p className="text-gray-500">Campaña no encontrada</p>;
@@ -33,7 +34,7 @@ export function CampaignDetailPage() {
       await runScrapingAction(id);
       addToast('Búsqueda completada. Los prospectos se han importado.', 'success');
     } catch (err) {
-      addToast('Error al ejecutar la búsqueda: ' + err.message, 'error');
+      addToast('Error al ejecutar la búsqueda: ' + (err.response?.data?.error || err.message), 'error');
     } finally {
       setScraping(false);
     }
@@ -48,17 +49,17 @@ export function CampaignDetailPage() {
         await handleSendMessages();
       }
     } catch (err) {
-      addToast('Error: ' + err.message, 'error');
+      addToast('Error: ' + (err.response?.data?.error || err.message), 'error');
     }
   }
 
   async function handleSendMessages() {
     setSending(true);
     try {
-      await sendMessagesAction(id);
-      addToast('Mensajes encolados para envío', 'success');
+      const result = await sendMessagesAction(id);
+      addToast(`Se encolaron mensajes para ${result.toSend} de ${result.totalNew} prospectos nuevos`, 'success');
     } catch (err) {
-      addToast('Error al enviar mensajes: ' + err.message, 'error');
+      addToast(err.response?.data?.error || err.message, 'error');
     } finally {
       setSending(false);
     }
@@ -69,7 +70,7 @@ export function CampaignDetailPage() {
       await removeCampaign(id);
       navigate('/campaigns');
     } catch (err) {
-      addToast('Error al eliminar la campaña: ' + err.message, 'error');
+      addToast('Error al eliminar la campaña: ' + (err.response?.data?.error || err.message), 'error');
     }
   }
 
@@ -125,7 +126,7 @@ export function CampaignDetailPage() {
           {scraping ? 'Buscando...' : 'Ejecutar búsqueda en Google Maps'}
         </Button>
         {campaignDetail.status === CAMPAIGN_STATUS.ACTIVE && (
-          <Button onClick={handleSendMessages} disabled={sending}>
+          <Button onClick={() => setShowSendConfirm(true)} disabled={sending}>
             {sending ? 'Enviando...' : 'Enviar mensajes a prospectos'}
           </Button>
         )}
@@ -139,6 +140,21 @@ export function CampaignDetailPage() {
           Eliminar
         </Button>
       </div>
+
+      <Modal open={showSendConfirm} onClose={() => setShowSendConfirm(false)} title="Enviar mensajes a prospectos">
+        <p className="text-gray-600 mb-4">
+          ¿Estás seguro de que deseas enviar mensajes a todos los prospectos de la campaña <strong>{campaignDetail.name}</strong>?
+          Esta acción no se puede deshacer.
+        </p>
+        <div className="flex gap-3 justify-end">
+          <Button variant="secondary" onClick={() => setShowSendConfirm(false)}>
+            Cancelar
+          </Button>
+          <Button onClick={() => { setShowSendConfirm(false); handleSendMessages(); }}>
+            Enviar
+          </Button>
+        </div>
+      </Modal>
 
       <Modal open={showDeleteConfirm} onClose={() => setShowDeleteConfirm(false)} title="Eliminar campaña">
         <p className="text-gray-600 mb-4">

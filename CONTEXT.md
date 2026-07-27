@@ -69,6 +69,9 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `feat(server/utils)`: crear `normalizePhone()` en `phone.js` — elimina todo excepto dígitos
+- `feat(server)`: normalizar teléfono en Apify (Google Maps + LinkedIn), prospect create/update y migración SQL para datos existentes
+- `feat(client)`: mostrar hora formateada y etiquetas de estado (enviado/entregado/leído/fallido) en ChatView
 - `fix(server)`: extraer `result.data` de `prospectRepo.findAll()` en `campaign.worker.js` — arregla envío de campañas que no encolaba mensajes porque trataba objeto paginado como array
 - `fix(client)`: agregar `await` a `handleSendMessages()` en `handleToggleStatus` de `CampaignDetailPage.jsx`
 - `fix(server)`: validar sesión WhatsApp activa en `campaign.controller.sendMessages` antes de encolar (retorna 400)

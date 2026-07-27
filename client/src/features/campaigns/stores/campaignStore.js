@@ -92,6 +92,7 @@ export const useCampaignStore = create((set, get) => ({
   },
 
   sendMessages: async (id) => {
-    await sendCampaignMessages(id);
+    const data = await sendCampaignMessages(id);
+    return data;
   },
 }));
