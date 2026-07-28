@@ -8,10 +8,10 @@
 
 
 ## En progreso
--[] nueva funcion que permita escoger la ubicacion en la campaña predefinido, ejemplo, Remedios, Antioquia, que cuando yo empiece a copiar vaya sugiriendo lugares disponibles
 
 
 ## Finalizado
+-[x] nueva funcion que permita escoger la ubicacion en la campaña predefinido, ejemplo, Remedios, Antioquia, que cuando yo empiece a copiar vaya sugiriendo lugares disponibles
 -[x] cuando se usa el boton de enviar mensaje a todos leads deberia aparecer un modal de confirmacion, para evitar que se envie por error
 -[x] dentro del lead debeberia aparecer el historial de mensajes recientes enviados, recibidos
 -[x] dentro de lead debe haber un boton para eliminar el lead

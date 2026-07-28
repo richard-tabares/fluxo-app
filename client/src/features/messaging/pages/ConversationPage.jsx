@@ -1,9 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChatView } from '../components/ChatView';
-import { AIMessageModal } from '../components/AIMessageModal';
 import { useConversation } from '../hooks/useConversation';
-import { Button } from '../../../shared/components/Button';
 import { getLeads } from '../../leads/services/leadService';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 
@@ -13,16 +11,10 @@ export function ConversationPage() {
   const prospectId = searchParams.get('prospect');
   const { messages, loading, send } = useConversation(prospectId);
   const [leads, setLeads] = useState([]);
-  const [selectedLead, setSelectedLead] = useState(null);
-  const [showAIModal, setShowAIModal] = useState(false);
 
   useEffect(() => {
     getLeads().then(res => setLeads(res.data)).catch(console.error);
   }, []);
-
-  const handleSend = useCallback(async (content, aiGenerated) => {
-    await send(content, aiGenerated);
-  }, [send]);
 
   const prospect = leads.find(l => l.id === prospectId);
 
@@ -59,17 +51,9 @@ export function ConversationPage() {
                   messages={messages}
                   onSend={send}
                   prospectName={prospect?.name}
+                  prospectId={prospectId}
                 />
               )}
-
-              <div className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => {
-                  setSelectedLead(prospect);
-                  setShowAIModal(true);
-                }}>
-                  ✨ AI sugerir mensaje
-                </Button>
-              </div>
             </div>
           ) : (
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
@@ -79,12 +63,6 @@ export function ConversationPage() {
         </div>
       </div>
 
-      <AIMessageModal
-        open={showAIModal}
-        onClose={() => { setShowAIModal(false); setSelectedLead(null); }}
-        selectedLead={selectedLead}
-        onSend={handleSend}
-      />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import { CampaignRepository } from '../repositories/campaign.repository.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { MessageRepository } from '../repositories/message.repository.js';
+import { SettingsRepository } from '../repositories/settings.repository.js';
+import { OpenAIIntegration } from '../integrations/openai.client.js';
 import { addMessageJob } from '../queues/index.js';
 
 dotenv.config();
@@ -15,6 +17,7 @@ const connection = new Ioredis(process.env.REDIS_URL || 'redis://localhost:6379'
 const campaignRepo = new CampaignRepository();
 const prospectRepo = new ProspectRepository();
 const messageRepo = new MessageRepository();
+const settingsRepo = new SettingsRepository();
 
 const DEFAULT_CONFIG = {
   dailyLimit: 100,
@@ -26,6 +29,12 @@ const DEFAULT_CONFIG = {
 
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function renderTemplate(template, prospect) {
+  return template.replace(/\{\{name\}\}/g, prospect.name || '')
+    .replace(/\{\{business_name\}\}/g, prospect.business_name || '')
+    .replace(/\{\{location\}\}/g, prospect.address || '');
 }
 
 const worker = new Worker('campaign-queue', async (job) => {
@@ -56,18 +65,31 @@ const worker = new Worker('campaign-queue', async (job) => {
       return { sent: 0, total: prospects.length, campaignId, dailyLimitReached: true };
     }
 
+    const settings = await settingsRepo.get();
+    const ai = settings?.openai_api_key ? new OpenAIIntegration(settings.openai_api_key) : null;
+    const useAI = !!(ai && campaign.ai_enabled !== false);
+    if (useAI) console.log(`[CampaignWorker] IA activa para mensajes de campaña "${campaign.name}"`);
+
     const toSend = prospects.slice(0, available);
     let sent = 0;
 
     for (const prospect of toSend) {
-      const content = template.replace(/\{\{name\}\}/g, prospect.name || '')
-        .replace(/\{\{business_name\}\}/g, prospect.business_name || '')
-        .replace(/\{\{location\}\}/g, prospect.address || '');
+      let content;
+      if (useAI) {
+        try {
+          content = await ai.generateMessage(prospect, template, 'professional');
+        } catch (err) {
+          console.warn(`[CampaignWorker] IA falló para ${prospect.name}, usando template: ${err.message}`);
+        }
+      }
+      if (!content?.trim()) {
+        content = renderTemplate(template, prospect);
+      }
 
       await addMessageJob({ prospectId: prospect.id, content });
       sent++;
 
-      console.log(`[CampaignWorker] Encolado mensaje para ${prospect.name} (${sent}/${toSend.length})`);
+      console.log(`[CampaignWorker] ${useAI ? 'IA | ' : ''}Encolado mensaje para ${prospect.name} (${sent}/${toSend.length})`);
 
       if (sent < toSend.length) {
         const minMs = (config.delayMinMinutes || 3) * 60 * 1000;

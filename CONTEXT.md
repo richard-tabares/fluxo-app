@@ -69,6 +69,8 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `feat(client+server)`: autocompletado de ubicaciones vía Nominatim OSM — nuevo componente `LocationAutocomplete` con input + sugerencias + pill con X; endpoint `GET /api/places/search` que consulta Nominatim con filtro Colombia; integrado en CampaignForm reemplazando input text
+- `feat(client+server)`: mejora de template mensaje con IA — botón "Mejorar" + selector de tono en CampaignForm; endpoint `POST /api/ai/generate-template` en `ai.controller.js`/`openai.client.js`; función `generateTemplate` en campaignService
 - `feat(client)`: modal de confirmación en "Enviar mensajes a prospectos" en CampaignDetailPage; historial de mensajes recientes y botón eliminar con modal en LeadDetailPage
 - `fix(client)`: extraer `err.response?.data?.error` en todos los catch de CampaignDetailPage para mostrar mensajes reales del servidor
 - `feat(server)`: validar prospectos nuevos y límite diario en `campaign.controller.sendMessages` antes de encolar job BullMQ; response enriquecida con `{totalNew, toSend, sentToday, dailyLimit}`
