@@ -40,8 +40,8 @@ export function ConversationPage() {
                     : 'text-slate-600 hover:bg-slate-50 border border-transparent'
                 }`}
               >
-                <p className="font-medium truncate">{lead.name || 'Sin nombre'}</p>
-                <p className="text-xs text-slate-400 truncate mt-0.5">{lead.business_name || lead.phone}</p>
+                <p className="font-medium truncate">{lead.business_name || lead.name || 'Sin nombre'}</p>
+                <p className="text-xs text-slate-400 truncate mt-0.5">{lead.phone}</p>
                 {lead.campaigns?.name && (
                   <span className="text-[10px] text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded-full mt-1 inline-block">
                     {lead.campaigns.name}
@@ -61,7 +61,7 @@ export function ConversationPage() {
                 <ChatView
                   messages={messages}
                   onSend={send}
-                  prospectName={prospect?.name}
+                  prospectName={prospect?.business_name || prospect?.name}
                   prospectId={prospectId}
                   prospectCampaignName={prospect?.campaigns?.name}
                 />
