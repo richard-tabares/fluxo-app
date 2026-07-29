@@ -1,7 +1,9 @@
 import { CampaignRepository } from '../repositories/campaign.repository.js';
+import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { CAMPAIGN_STATUS } from '../types/campaignStatus.js';
 
 const campaignRepo = new CampaignRepository();
+const prospectRepo = new ProspectRepository();
 
 export class CampaignService {
   async findAll(filters) {
@@ -29,6 +31,7 @@ export class CampaignService {
   }
 
   async delete(id) {
+    await prospectRepo.deleteByCampaign(id);
     const result = await campaignRepo.delete(id);
     if (!result) throw new Error('Campaña no encontrada');
     return result;

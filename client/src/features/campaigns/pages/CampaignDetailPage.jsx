@@ -289,7 +289,7 @@ export function CampaignDetailPage() {
       <Modal open={showDeleteConfirm} onClose={() => setShowDeleteConfirm(false)} title="Eliminar campaña">
         <p className="text-slate-600 mb-4 text-sm">
           ¿Estás seguro de que deseas eliminar la campaña <strong className="text-slate-900">{campaignDetail.name}</strong>?
-          Esta acción no se puede deshacer.
+          También se eliminarán todos los leads asociados. Esta acción no se puede deshacer.
         </p>
         <div className="flex gap-3 justify-end">
           <Button variant="secondary" onClick={() => setShowDeleteConfirm(false)}>

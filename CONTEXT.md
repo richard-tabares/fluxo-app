@@ -130,3 +130,4 @@ supabase db query --workdir . "SELECT ..."
 - `fix(client)`: navegación LeadDetailPage — "← Volver" redirige a `/campaigns/:id` con tab Leads activo via `location.state`; delete redirige a `/campaigns`
 - `feat(client)`: columna "Sitio Web" en LeadTable con link "Link" que abre en nueva pestaña
 - `fix(server)`: corregir métodos stats fuera de clase en `prospect.repository.js` (estaban después del cierre de clase)
+- `refactor(client)`: reemplazar todos los iconos inline SVG/emoji/unicode por componentes `lucide-react` en 19 archivos — Sidebar, Toasts, Modal, LocationAutocomplete, StatsCards, CampaignStatsCards, LeadTable, LeadFilters, ChatView, LeadDetailPage, ConversationPage, CampaignForm, CampaignList, ImportCampaignModal, CampaignDetailPage, CampaignEditPage, QRCodeDisplay, WhatsAppConnectionPanel, LeadsPage
