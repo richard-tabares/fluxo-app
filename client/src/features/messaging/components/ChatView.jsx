@@ -74,31 +74,38 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
   }
 
   return (
-    <div className="flex flex-col h-[600px] bg-white rounded-xl shadow-sm border border-gray-200">
+    <div className="flex flex-col h-[600px] bg-white rounded-xl shadow-sm border border-slate-200">
       {prospectName && (
-        <div className="px-5 py-3 border-b border-gray-200 font-medium text-gray-900">
+        <div className="px-5 py-3.5 border-b border-slate-200 font-medium text-slate-900 bg-slate-50/50 rounded-t-xl flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
           {prospectName}
         </div>
       )}
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-3">
         {messages.length === 0 && (
-          <p className="text-sm text-gray-400 text-center mt-10">No hay mensajes aún. Envía el primero.</p>
+          <div className="flex flex-col items-center justify-center h-full text-center">
+            <svg className="w-12 h-12 text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <p className="text-sm text-slate-400">No hay mensajes aún. Envía el primero.</p>
+          </div>
         )}
         {messages.map(msg => (
           <div key={msg.id} className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[70%] px-4 py-2 rounded-2xl text-sm ${
+              className={`max-w-[70%] px-4 py-2.5 text-sm leading-relaxed ${
                 msg.direction === 'outbound'
-                  ? 'bg-indigo-600 text-white rounded-br-sm'
-                  : 'bg-gray-100 text-gray-900 rounded-bl-sm'
+                  ? 'bg-gradient-to-br from-violet-600 to-violet-700 text-white rounded-2xl rounded-br-sm'
+                  : 'bg-slate-100 text-slate-900 rounded-2xl rounded-bl-sm'
               }`}
             >
               <p>{msg.content}</p>
-              <p className={`text-xs mt-1 ${msg.direction === 'outbound' ? 'text-indigo-200' : 'text-gray-400'}`}>
+              <p className={`text-xs mt-1.5 flex items-center gap-1.5 ${msg.direction === 'outbound' ? 'text-violet-200' : 'text-slate-400'}`}>
                 <span>{formatTime(msg)}</span>
                 {msg.direction === 'outbound' && msg.status && (
-                  <span className={`ml-2 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
+                  <span className={`inline-flex items-center gap-0.5 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
+                    <span className="text-[8px]">●</span>
                     {MESSAGE_STATUS_LABELS[msg.status]?.label || msg.status}
                   </span>
                 )}
@@ -108,11 +115,11 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
         ))}
       </div>
 
-      <form onSubmit={handleSend} className="border-t border-gray-200 p-4 space-y-2">
+      <form onSubmit={handleSend} className="border-t border-slate-200 p-4 space-y-2 bg-slate-50/50 rounded-b-xl">
         <textarea
           value={input}
           onChange={handleInputChange}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm resize-none"
+          className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none text-sm resize-none transition-shadow"
           rows={2}
           placeholder="Escribe un mensaje..."
           disabled={sending}
@@ -124,7 +131,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
           <select
             value={tone}
             onChange={e => setTone(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-violet-500 transition-shadow"
           >
             <option value="professional">Profesional</option>
             <option value="casual">Casual</option>

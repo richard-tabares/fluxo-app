@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   getCampaigns, getCampaign, createCampaign, updateCampaign,
   deleteCampaign, updateCampaignStatus, runScraping, sendCampaignMessages,
+  importCampaign,
 } from '../services/campaignService';
 
 export const useCampaignStore = create((set, get) => ({
@@ -94,5 +95,14 @@ export const useCampaignStore = create((set, get) => ({
   sendMessages: async (id) => {
     const data = await sendCampaignMessages(id);
     return data;
+  },
+
+  importFromJson: async (data) => {
+    const result = await importCampaign(data);
+    set((s) => ({
+      campaigns: [result.campaign, ...s.campaigns],
+      campaignsById: { ...s.campaignsById, [result.campaign.id]: result.campaign },
+    }));
+    return result;
   },
 }));

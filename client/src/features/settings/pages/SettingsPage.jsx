@@ -4,11 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import { ApifyConfig, AIConfig } from '../components/ConfigForms';
 import { Button } from '../../../shared/components/Button';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
+import { useUIStore } from '../../../shared/stores/uiStore';
 
 export function SettingsPage() {
   const navigate = useNavigate();
   const { settings, loading, saving, save } = useSettings();
   const [form, setForm] = useState({});
+  const addToast = useUIStore((s) => s.addToast);
 
   useEffect(() => {
     if (settings) setForm(settings);
@@ -26,14 +28,14 @@ export function SettingsPage() {
       if (form.admin_phone !== settings?.admin_phone) changed.admin_phone = form.admin_phone;
 
       if (Object.keys(changed).length === 0) {
-        alert('No hay cambios para guardar');
+        addToast('No hay cambios para guardar', 'info');
         return;
       }
 
       await save(changed);
-      alert('Configuración guardada');
+      addToast('Configuración guardada', 'success');
     } catch (err) {
-      alert('Error al guardar: ' + err.message);
+      addToast('Error al guardar: ' + err.message, 'error');
     }
   }
 
@@ -41,34 +43,37 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900">Configuración</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Configuración</h1>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-6">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
         <ApifyConfig config={form} onChange={updateField} />
-        <hr />
+        <hr className="border-slate-200" />
         <div>
-          <h3 className="font-semibold text-gray-900 mb-3">WhatsApp</h3>
-          <p className="text-sm text-gray-600 mb-3">Conecta un número de WhatsApp para enviar mensajes desde la aplicación.</p>
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            WhatsApp
+          </h3>
+          <p className="text-sm text-slate-600 mb-4">Conecta un número de WhatsApp para enviar mensajes desde la aplicación.</p>
           <div className="space-y-3 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Tu número personal (notificaciones)</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Tu número personal (notificaciones)</label>
               <input
                 type="text"
                 value={form.admin_phone || ''}
                 onChange={e => updateField('admin_phone', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-500 outline-none transition-shadow"
                 placeholder="521234567890"
               />
-              <p className="text-xs text-gray-400 mt-1">Recibirás notificaciones aquí cuando un prospecto interesado responda</p>
+              <p className="text-xs text-slate-400 mt-1.5">Recibirás notificaciones aquí cuando un prospecto interesado responda</p>
             </div>
           </div>
           <Button variant="secondary" size="sm" onClick={() => navigate('/whatsapp')}>
             Ir a conectar WhatsApp
           </Button>
         </div>
-        <hr />
+        <hr className="border-slate-200" />
         <AIConfig config={form} onChange={updateField} />
-        <hr />
+        <hr className="border-slate-200" />
         <Button onClick={handleSave} disabled={saving}>
           {saving ? 'Guardando...' : 'Guardar configuración'}
         </Button>

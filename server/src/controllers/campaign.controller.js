@@ -1,10 +1,12 @@
 import { CampaignService } from '../services/campaign.service.js';
+import { ImportService } from '../services/import.service.js';
 import { addCampaignJob } from '../queues/index.js';
 import { whatsappSessionService } from '../services/whatsapp.session.service.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
 import { MessageRepository } from '../repositories/message.repository.js';
 
 const campaignService = new CampaignService();
+const importService = new ImportService();
 const prospectRepo = new ProspectRepository();
 const messageRepo = new MessageRepository();
 
@@ -60,6 +62,33 @@ export class CampaignController {
       const { status } = req.body;
       const campaign = await campaignService.updateStatus(req.params.id, status);
       res.json(campaign);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async importJson(req, res, next) {
+    try {
+      const { name, prospects, message_template, message_config } = req.body;
+
+      if (!Array.isArray(prospects) || prospects.length === 0) {
+        return res.status(400).json({ error: 'El campo prospects debe ser un array no vacío' });
+      }
+
+      const campaign = await campaignService.create({
+        name,
+        message_template: message_template || null,
+        message_config: message_config || {},
+      });
+
+      const result = await importService.importFromGoogleMaps(campaign.id, prospects);
+
+      const updatedCampaign = await campaignService.findById(campaign.id);
+
+      res.status(201).json({
+        campaign: updatedCampaign,
+        importedCount: result.count,
+      });
     } catch (error) {
       next(error);
     }

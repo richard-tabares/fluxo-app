@@ -24,6 +24,12 @@ router.patch('/:id/status', validate({
   },
 }), controller.updateStatus.bind(controller));
 
+router.post('/import', validate({
+  body: {
+    name: { required: true, type: 'string', minLength: 2 },
+  },
+}), controller.importJson.bind(controller));
+
 router.post('/:id/send-messages', controller.sendMessages.bind(controller));
 
 export default router;

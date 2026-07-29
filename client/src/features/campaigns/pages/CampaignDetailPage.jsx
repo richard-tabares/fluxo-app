@@ -26,7 +26,7 @@ export function CampaignDetailPage() {
   const [showSendConfirm, setShowSendConfirm] = useState(false);
 
   if (loading) return <LoadingSpinner />;
-  if (!campaignDetail) return <p className="text-gray-500">Campaña no encontrada</p>;
+  if (!campaignDetail) return <p className="text-slate-500">Campaña no encontrada</p>;
 
   async function handleRunScraping() {
     setScraping(true);
@@ -78,50 +78,62 @@ export function CampaignDetailPage() {
     <div className="space-y-6 max-w-3xl">
       <div className="flex items-center justify-between">
         <div>
-          <button onClick={() => navigate('/campaigns')} className="text-sm text-gray-500 hover:text-gray-700 mb-1">
+          <button onClick={() => navigate('/campaigns')} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
             ← Volver a campañas
           </button>
-          <h1 className="text-2xl font-bold text-gray-900">{campaignDetail.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{campaignDetail.name}</h1>
         </div>
         <StatusBadge status={campaignDetail.status} labels={CAMPAIGN_STATUS_LABELS} />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Configuración de búsqueda</h3>
-          <div className="space-y-2 text-sm">
-            <p><span className="text-gray-500">Palabras clave:</span> {campaignDetail.search_config?.searchStrings?.join(', ') || '—'}</p>
-            <p><span className="text-gray-500">Ubicación:</span> {campaignDetail.search_config?.location || '—'}</p>
-            <p><span className="text-gray-500">Máx. resultados:</span> {campaignDetail.search_config?.maxResults || 50}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            Configuración de búsqueda
+          </h3>
+          <div className="space-y-2.5 text-sm">
+            <p><span className="text-slate-500">Palabras clave:</span> <span className="text-slate-700">{campaignDetail.search_config?.searchStrings?.join(', ') || '—'}</span></p>
+            <p><span className="text-slate-500">Ubicación:</span> <span className="text-slate-700">{campaignDetail.search_config?.location || '—'}</span></p>
+            <p><span className="text-slate-500">Máx. resultados:</span> <span className="text-slate-700">{campaignDetail.search_config?.maxResults || 50}</span></p>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Información</h3>
-          <div className="space-y-2 text-sm">
-            <p><span className="text-gray-500">Creada:</span> {formatDate(campaignDetail.created_at)}</p>
-            <p><span className="text-gray-500">Estado:</span> {CAMPAIGN_STATUS_LABELS[campaignDetail.status]?.label}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            Información
+          </h3>
+          <div className="space-y-2.5 text-sm">
+            <p><span className="text-slate-500">Creada:</span> <span className="text-slate-700">{formatDate(campaignDetail.created_at)}</span></p>
+            <p><span className="text-slate-500">Estado:</span> <span className="text-slate-700">{CAMPAIGN_STATUS_LABELS[campaignDetail.status]?.label}</span></p>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-        <h3 className="font-semibold text-gray-900 mb-3">Template de mensaje</h3>
-        <p className="text-sm text-gray-600 whitespace-pre-wrap">{campaignDetail.message_template || 'Sin template definido'}</p>
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+          Template de mensaje
+        </h3>
+        <p className="text-sm text-slate-600 whitespace-pre-wrap bg-slate-50 rounded-lg p-4">{campaignDetail.message_template || 'Sin template definido'}</p>
       </div>
 
       {campaignDetail.message_config && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Configuración de envío</h3>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            Configuración de envío
+          </h3>
           <div className="grid grid-cols-2 gap-4 text-sm">
-            <p><span className="text-gray-500">Límite diario:</span> {campaignDetail.message_config.dailyLimit ?? 100} mensajes</p>
-            <p><span className="text-gray-500">Tiempo entre mensajes:</span> {campaignDetail.message_config.delayMinMinutes ?? 3} a {campaignDetail.message_config.delayMaxMinutes ?? 6} minutos (aleatorio)</p>
-            <p><span className="text-gray-500">Tiempo entre mensajes (mismo lead):</span> {campaignDetail.message_config.delayBetweenSameLead ?? 60} minutos</p>
-            <p><span className="text-gray-500">Cambio de estado por IA:</span> {campaignDetail.message_config.aiAutoStatusChange !== false ? 'Activado' : 'Desactivado'}</p>
+            <p><span className="text-slate-500">Límite diario:</span> <span className="text-slate-700">{campaignDetail.message_config.dailyLimit ?? 100} mensajes</span></p>
+            <p><span className="text-slate-500">Tiempo entre mensajes:</span> <span className="text-slate-700">{campaignDetail.message_config.delayMinMinutes ?? 3} a {campaignDetail.message_config.delayMaxMinutes ?? 6} minutos</span></p>
+            <p><span className="text-slate-500">Tiempo entre mensajes (mismo lead):</span> <span className="text-slate-700">{campaignDetail.message_config.delayBetweenSameLead ?? 60} minutos</span></p>
+            <p><span className="text-slate-500">Cambio de estado por IA:</span> <span className="text-slate-700">{campaignDetail.message_config.aiAutoStatusChange !== false ? 'Activado' : 'Desactivado'}</span></p>
           </div>
         </div>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <Button onClick={handleRunScraping} disabled={scraping}>
           {scraping ? 'Buscando...' : 'Ejecutar búsqueda en Google Maps'}
         </Button>
@@ -142,8 +154,8 @@ export function CampaignDetailPage() {
       </div>
 
       <Modal open={showSendConfirm} onClose={() => setShowSendConfirm(false)} title="Enviar mensajes a prospectos">
-        <p className="text-gray-600 mb-4">
-          ¿Estás seguro de que deseas enviar mensajes a todos los prospectos de la campaña <strong>{campaignDetail.name}</strong>?
+        <p className="text-slate-600 mb-4 text-sm">
+          ¿Estás seguro de que deseas enviar mensajes a todos los prospectos de la campaña <strong className="text-slate-900">{campaignDetail.name}</strong>?
           Esta acción no se puede deshacer.
         </p>
         <div className="flex gap-3 justify-end">
@@ -157,8 +169,8 @@ export function CampaignDetailPage() {
       </Modal>
 
       <Modal open={showDeleteConfirm} onClose={() => setShowDeleteConfirm(false)} title="Eliminar campaña">
-        <p className="text-gray-600 mb-4">
-          ¿Estás seguro de que deseas eliminar la campaña <strong>{campaignDetail.name}</strong>?
+        <p className="text-slate-600 mb-4 text-sm">
+          ¿Estás seguro de que deseas eliminar la campaña <strong className="text-slate-900">{campaignDetail.name}</strong>?
           Esta acción no se puede deshacer.
         </p>
         <div className="flex gap-3 justify-end">

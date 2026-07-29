@@ -39,6 +39,11 @@ export async function sendCampaignMessages(id) {
   return data;
 }
 
+export async function importCampaign(data) {
+  const { data: result } = await api.post('/campaigns/import', data);
+  return result;
+}
+
 export async function generateTemplate(instructions, tone) {
   const { data } = await api.post('/ai/generate-template', { instructions, tone });
   return data;

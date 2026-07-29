@@ -17,9 +17,9 @@ export function QRCodeDisplay({ qrString }) {
   if (!qrString) return null;
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <canvas ref={canvasRef} />
-      <p className="text-sm text-gray-500">Escanea con WhatsApp → Vincular dispositivo</p>
+    <div className="flex flex-col items-center gap-3 p-4 bg-white rounded-xl border border-slate-200">
+      <canvas ref={canvasRef} className="rounded-lg" />
+      <p className="text-sm text-slate-500">Escanea con WhatsApp → Vincular dispositivo</p>
     </div>
   );
 }

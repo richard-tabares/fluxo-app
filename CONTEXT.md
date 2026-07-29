@@ -69,6 +69,8 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
+- `feat(server)`: mensajes únicos por prospecto con IA en envío de campañas — `campaign.worker.js` usa `OpenAIIntegration.generateMessage()` con fallback a template si falla; controlado por `campaign.ai_enabled`
+- `feat(client)`: integración de IA directa en ChatView — textarea + botón "Mejorar" + selector de tono; reemplaza `AIMessageModal` eliminado; flag `ai_generated` al enviar
 - `feat(client+server)`: autocompletado de ubicaciones vía Nominatim OSM — nuevo componente `LocationAutocomplete` con input + sugerencias + pill con X; endpoint `GET /api/places/search` que consulta Nominatim con filtro Colombia; integrado en CampaignForm reemplazando input text
 - `feat(client+server)`: mejora de template mensaje con IA — botón "Mejorar" + selector de tono en CampaignForm; endpoint `POST /api/ai/generate-template` en `ai.controller.js`/`openai.client.js`; función `generateTemplate` en campaignService
 - `feat(client)`: modal de confirmación en "Enviar mensajes a prospectos" en CampaignDetailPage; historial de mensajes recientes y botón eliminar con modal en LeadDetailPage

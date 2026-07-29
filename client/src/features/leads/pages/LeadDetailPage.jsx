@@ -73,69 +73,89 @@ export function LeadDetailPage() {
   }
 
   if (loading) return <LoadingSpinner />;
-  if (!lead) return <p className="text-gray-500">Lead no encontrado</p>;
+  if (!lead) return <p className="text-slate-500">Lead no encontrado</p>;
 
   const recentMessages = messages.slice(-5);
 
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <button onClick={() => navigate('/leads')} className="text-sm text-gray-500 hover:text-gray-700 mb-1">
+        <button onClick={() => navigate('/leads')} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
           ← Volver a leads
         </button>
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">{lead.name || 'Sin nombre'}</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{lead.name || 'Sin nombre'}</h1>
           <StatusBadge status={lead.status} labels={PROSPECT_STATUS_LABELS} />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Información de contacto</h3>
-          <div className="space-y-2 text-sm">
-            <p><span className="text-gray-500">Teléfono:</span> {lead.phone || '—'}</p>
-            <p><span className="text-gray-500">Email:</span> {lead.email || '—'}</p>
-            <p><span className="text-gray-500">Negocio:</span> {lead.business_name || '—'}</p>
-            <p><span className="text-gray-500">Dirección:</span> {lead.address || '—'}</p>
-            <p><span className="text-gray-500">Sitio web:</span> {lead.website ? <a href={lead.website} target="_blank" className="text-indigo-600 hover:text-indigo-500">Visitar</a> : '—'}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            Información de contacto
+          </h3>
+          <div className="space-y-2.5 text-sm">
+            <p><span className="text-slate-500">Teléfono:</span> <span className="text-slate-700">{lead.phone || '—'}</span></p>
+            <p><span className="text-slate-500">Email:</span> <span className="text-slate-700">{lead.email || '—'}</span></p>
+            <p><span className="text-slate-500">Negocio:</span> <span className="text-slate-700">{lead.business_name || '—'}</span></p>
+            <p><span className="text-slate-500">Dirección:</span> <span className="text-slate-700">{lead.address || '—'}</span></p>
+            <p><span className="text-slate-500">Sitio web:</span> {lead.website ? <a href={lead.website} target="_blank" className="text-violet-600 hover:text-violet-700 font-medium">Visitar</a> : <span className="text-slate-700">—</span>}</p>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Prospección</h3>
-          <div className="space-y-2 text-sm">
-            <p><span className="text-gray-500">Fuente:</span> {SOURCE_LABELS[lead.source] || lead.source}</p>
-            <p><span className="text-gray-500">Score:</span> {lead.score || 0}/100</p>
-            <p><span className="text-gray-500">Creado:</span> {formatDate(lead.created_at)}</p>
-            <p><span className="text-gray-500">Último contacto:</span> {formatDate(lead.last_contacted_at) || 'Nunca'}</p>
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            Prospección
+          </h3>
+          <div className="space-y-2.5 text-sm">
+            <p><span className="text-slate-500">Fuente:</span> <span className="text-slate-700">{SOURCE_LABELS[lead.source] || lead.source}</span></p>
+            <p><span className="text-slate-500">Score:</span> <span className="text-slate-700">{lead.score || 0}/100</span></p>
+            <p><span className="text-slate-500">Creado:</span> <span className="text-slate-700">{formatDate(lead.created_at)}</span></p>
+            <p><span className="text-slate-500">Último contacto:</span> <span className="text-slate-700">{formatDate(lead.last_contacted_at) || 'Nunca'}</span></p>
             {lead.tags?.length > 0 && (
-              <p><span className="text-gray-500">Tags:</span> {lead.tags.join(', ')}</p>
+              <p>
+                <span className="text-slate-500">Tags:</span>{' '}
+                {lead.tags.map(t => (
+                  <span key={t} className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 mr-1">{t}</span>
+                ))}
+              </p>
             )}
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-        <h3 className="font-semibold text-gray-900 mb-3">Conversación reciente</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+          Conversación reciente
+        </h3>
         {messagesLoading ? (
-          <p className="text-sm text-gray-400">Cargando mensajes...</p>
+          <p className="text-sm text-slate-400">Cargando mensajes...</p>
         ) : recentMessages.length === 0 ? (
-          <p className="text-sm text-gray-400">No hay mensajes aún.</p>
+          <div className="text-center py-8">
+            <svg className="w-10 h-10 mx-auto mb-2 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <p className="text-sm text-slate-400">No hay mensajes aún.</p>
+          </div>
         ) : (
-          <div className="space-y-3 max-h-72 overflow-y-auto">
+          <div className="space-y-3 max-h-72 overflow-y-auto px-1">
             {recentMessages.map((msg) => (
               <div key={msg.id} className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
                 <div
-                  className={`max-w-[80%] px-4 py-2 rounded-2xl text-sm ${
+                  className={`max-w-[80%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
                     msg.direction === 'outbound'
-                      ? 'bg-indigo-600 text-white rounded-br-sm'
-                      : 'bg-gray-100 text-gray-900 rounded-bl-sm'
+                      ? 'bg-gradient-to-br from-violet-600 to-violet-700 text-white rounded-br-sm'
+                      : 'bg-slate-100 text-slate-900 rounded-bl-sm'
                   }`}
                 >
                   <p>{msg.content}</p>
-                  <p className={`text-xs mt-1 ${msg.direction === 'outbound' ? 'text-indigo-200' : 'text-gray-400'}`}>
+                  <p className={`text-xs mt-1.5 flex items-center gap-1.5 ${msg.direction === 'outbound' ? 'text-violet-200' : 'text-slate-400'}`}>
                     <span>{formatTime(msg)}</span>
                     {msg.direction === 'outbound' && msg.status && (
-                      <span className={`ml-2 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
+                      <span className={`inline-flex items-center gap-0.5 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
+                        <span className="text-[8px]">●</span>
                         {MESSAGE_STATUS_LABELS[msg.status]?.label || msg.status}
                       </span>
                     )}
@@ -148,15 +168,18 @@ export function LeadDetailPage() {
         {messages.length > 5 && (
           <button
             onClick={() => navigate(`/messages?prospect=${lead.id}`)}
-            className="mt-3 text-sm text-indigo-600 hover:text-indigo-500 font-medium"
+            className="mt-3 text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors"
           >
             Ver conversación completa →
           </button>
         )}
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-        <h3 className="font-semibold text-gray-900 mb-3">Cambiar estado</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+          Cambiar estado
+        </h3>
         <div className="flex flex-wrap gap-2">
           {Object.entries(PROSPECT_STATUS_LABELS).map(([status, config]) => (
             <Button
@@ -172,9 +195,12 @@ export function LeadDetailPage() {
       </div>
 
       {lead.scraped_data && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <h3 className="font-semibold text-gray-900 mb-3">Datos originales (scraping)</h3>
-          <pre className="text-xs text-gray-600 bg-gray-50 p-3 rounded-lg max-h-60 overflow-y-auto">
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+            Datos originales (scraping)
+          </h3>
+          <pre className="text-xs text-slate-600 bg-slate-50 p-4 rounded-xl max-h-60 overflow-y-auto border border-slate-100">
             {JSON.stringify(lead.scraped_data, null, 2)}
           </pre>
         </div>
@@ -190,7 +216,7 @@ export function LeadDetailPage() {
       </div>
 
       <Modal open={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Eliminar lead">
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="text-sm text-slate-600 mb-4">
           ¿Estás seguro de eliminar este lead? También se eliminarán todos sus mensajes y análisis.
           Esta acción no se puede deshacer.
         </p>

@@ -8,26 +8,27 @@ export function RecentCampaigns({ campaigns }) {
   const recent = campaigns.slice(0, 5);
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-      <div className="px-5 py-4 border-b border-gray-200">
-        <h3 className="font-semibold text-gray-900">Campañas recientes</h3>
+    <div className="bg-white rounded-xl shadow-sm border border-slate-200">
+      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 className="font-semibold text-slate-900">Campañas recientes</h3>
+        <span className="text-xs text-slate-400">{campaigns.length} total</span>
       </div>
-      <div className="divide-y divide-gray-100">
+      <div className="divide-y divide-slate-100">
         {recent.map(c => (
           <div
             key={c.id}
-            className="px-5 py-3 flex items-center justify-between hover:bg-gray-50 cursor-pointer"
+            className="px-5 py-3.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer transition-colors"
             onClick={() => navigate(`/campaigns/${c.id}`)}
           >
             <div>
-              <p className="text-sm font-medium text-gray-900">{c.name}</p>
-              <p className="text-xs text-gray-500">{formatDate(c.created_at)}</p>
+              <p className="text-sm font-medium text-slate-900">{c.name}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{formatDate(c.created_at)}</p>
             </div>
             <StatusBadge status={c.status} labels={CAMPAIGN_STATUS_LABELS} />
           </div>
         ))}
         {recent.length === 0 && (
-          <p className="px-5 py-4 text-sm text-gray-500">No hay campañas aún</p>
+          <p className="px-5 py-8 text-sm text-slate-500 text-center">No hay campañas aún</p>
         )}
       </div>
     </div>

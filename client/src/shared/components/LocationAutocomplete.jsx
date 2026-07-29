@@ -78,12 +78,12 @@ export function LocationAutocomplete({ value, onChange, placeholder = 'Ej: Remed
 
   if (value) {
     return (
-      <div className="flex items-center justify-between w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm">
-        <span className="text-gray-700 font-medium truncate">{value}</span>
+      <div className="flex items-center justify-between w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+        <span className="text-slate-700 font-medium truncate">{value}</span>
         <button
           type="button"
           onClick={() => onChange('')}
-          className="ml-2 text-gray-400 hover:text-red-500 flex-shrink-0"
+          className="ml-2 text-slate-400 hover:text-rose-500 flex-shrink-0 transition-colors"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -102,7 +102,7 @@ export function LocationAutocomplete({ value, onChange, placeholder = 'Ej: Remed
         onChange={handleInput}
         onKeyDown={handleKeyDown}
         onFocus={() => { if (suggestions.length > 0) setIsOpen(true); }}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+        className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none text-sm transition-shadow"
         placeholder={placeholder}
         autoComplete="off"
         role="combobox"
@@ -111,13 +111,13 @@ export function LocationAutocomplete({ value, onChange, placeholder = 'Ej: Remed
       />
       {loading && (
         <div className="absolute right-3 top-1/2 -translate-y-1/2">
-          <div className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
         </div>
       )}
       {isOpen && suggestions.length > 0 && (
         <ul
           role="listbox"
-          className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-auto"
+          className="absolute z-50 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-auto"
         >
           {suggestions.map((item, i) => (
             <li
@@ -126,12 +126,12 @@ export function LocationAutocomplete({ value, onChange, placeholder = 'Ej: Remed
               aria-selected={highlightIndex === i}
               onClick={() => selectSuggestion(item)}
               onMouseEnter={() => setHighlightIndex(i)}
-              className={`px-3 py-2 cursor-pointer text-sm ${
-                highlightIndex === i ? 'bg-indigo-50 text-indigo-700' : 'text-gray-700'
+              className={`px-3 py-2.5 cursor-pointer text-sm ${
+                highlightIndex === i ? 'bg-violet-50 text-violet-700' : 'text-slate-700'
               }`}
             >
               <span className="font-medium">{item.name}</span>
-              <span className="text-gray-400 ml-1 text-xs">{item.shortName ? `(${item.shortName})` : ''}</span>
+              <span className="text-slate-400 ml-1 text-xs">{item.shortName ? `(${item.shortName})` : ''}</span>
             </li>
           ))}
         </ul>

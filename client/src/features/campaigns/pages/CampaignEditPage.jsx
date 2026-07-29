@@ -11,11 +11,16 @@ export function CampaignEditPage() {
   const storeUpdate = useCampaignStore((s) => s.update);
 
   if (loading) return <LoadingSpinner />;
-  if (!campaign) return <p className="text-gray-500">Campaña no encontrada</p>;
+  if (!campaign) return <p className="text-slate-500">Campaña no encontrada</p>;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Editar campaña</h1>
+      <div className="flex items-center gap-3">
+        <button onClick={() => navigate(`/campaigns/${id}`)} className="text-sm text-slate-500 hover:text-slate-700 transition-colors">
+          ← Volver
+        </button>
+        <h1 className="text-2xl font-bold text-slate-900">Editar campaña</h1>
+      </div>
       <CampaignForm initial={campaign} onSave={(data) => storeUpdate(id, data)} />
     </div>
   );

@@ -1,28 +1,40 @@
-import { StatusBadge } from '../../../shared/components/StatusBadge';
-import { PROSPECT_STATUS_LABELS } from '../../../shared/utils/constants';
+const CARD_CONFIG = {
+  total:     { label: 'Total Leads', color: 'from-violet-500 to-violet-600', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+  new:       { label: 'Nuevos', color: 'from-slate-500 to-slate-600', icon: 'M12 4v16m8-8H4' },
+  contacted: { label: 'Contactados', color: 'from-blue-500 to-blue-600', icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
+  responded: { label: 'Respondieron', color: 'from-amber-500 to-amber-600', icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+  qualified: { label: 'Calificados', color: 'from-emerald-500 to-emerald-600', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+};
 
 export function StatsCards({ stats }) {
   if (!stats) return null;
 
   const cards = [
-    { label: 'Total Leads', value: stats.total, color: 'bg-indigo-500' },
-    { label: 'Nuevos', value: stats.byStatus?.new || 0, color: 'bg-gray-500' },
-    { label: 'Contactados', value: stats.byStatus?.contacted || 0, color: 'bg-blue-500' },
-    { label: 'Respondieron', value: stats.byStatus?.responded || 0, color: 'bg-yellow-500' },
-    { label: 'Calificados', value: stats.byStatus?.qualified || 0, color: 'bg-green-500' },
+    { key: 'total', value: stats.total },
+    { key: 'new', value: stats.byStatus?.new || 0 },
+    { key: 'contacted', value: stats.byStatus?.contacted || 0 },
+    { key: 'responded', value: stats.byStatus?.responded || 0 },
+    { key: 'qualified', value: stats.byStatus?.qualified || 0 },
   ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-      {cards.map((card, i) => (
-        <div key={i} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <div className="flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${card.color}`} />
-            <span className="text-sm text-gray-500">{card.label}</span>
+      {cards.map(({ key, value }) => {
+        const cfg = CARD_CONFIG[key];
+        return (
+          <div key={key} className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition-shadow">
+            <div className="flex items-center gap-3">
+              <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${cfg.color} flex items-center justify-center`}>
+                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={cfg.icon} />
+                </svg>
+              </div>
+              <span className="text-sm text-slate-500">{cfg.label}</span>
+            </div>
+            <p className="text-2xl font-bold text-slate-900 mt-3">{value}</p>
           </div>
-          <p className="text-2xl font-bold text-gray-900 mt-2">{card.value}</p>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

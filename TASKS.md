@@ -1,16 +1,25 @@
 # Control de Tareas
 
 ## Nuevas funcionalidad
--[] Agregar lead desde un archivo CSV
 
 ## Por hacer
--[] variar mensajes automaticos enviados al usuario desde el boton enviar mensajes a prospectos
+- [] modificar los mensaje de las campañas para que no incluyan el nombre del lead, solo el nommbre del negocio
+- [] adicionar nombre de la campaña en la seccion de mensajes y asi pode identificar cada lead
+- [] icono de eliminar de leads de toda la campaña con modal de confirmacion antes de eliminar
+- [] Cambios a la seccion de campañas:
+   - [] agregar mas informacion de leads dentro de la informacion de la campaña, numero de leads, cuantos nuevos, contactados, respondidos, calificado y perdidos, debes inclurir estos en datos en forma de cards al inicio de la pagina de la campaña
+   - [] esto mismo tambien debemos aplicarlo donde se listan las campañas, pero con informacion general de las campañas existentes
+   - [] vamos a quitar la seccion leads del menu, ahora esos leads se muestran dentro de la campaña, solo sus leads asociados a la campaña
+- []
 
 
 ## En progreso
+- [x] Agregar lead desde un archivo CSV
+- [x] mejorar diseño frontend a la aplicacion
 
 
 ## Finalizado
+-[x] variar mensajes automaticos enviados al usuario desde el boton enviar mensajes a prospectos
 -[x] nueva funcion que permita escoger la ubicacion en la campaña predefinido, ejemplo, Remedios, Antioquia, que cuando yo empiece a copiar vaya sugiriendo lugares disponibles
 -[x] cuando se usa el boton de enviar mensaje a todos leads deberia aparecer un modal de confirmacion, para evitar que se envie por error
 -[x] dentro del lead debeberia aparecer el historial de mensajes recientes enviados, recibidos

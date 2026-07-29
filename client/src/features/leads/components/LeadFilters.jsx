@@ -28,17 +28,22 @@ export function LeadFilters({ filters, onChange }) {
 
   return (
     <div className="flex flex-wrap gap-3 items-center">
-      <input
-        type="text"
-        placeholder="Buscar nombre, negocio o teléfono..."
-        value={local.search || ''}
-        onChange={e => handleChange('search', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none w-64"
-      />
+      <div className="relative">
+        <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          placeholder="Buscar nombre, negocio o teléfono..."
+          value={local.search || ''}
+          onChange={e => handleChange('search', e.target.value)}
+          className="pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 outline-none w-64 transition-shadow"
+        />
+      </div>
       <select
         value={local.status || ''}
         onChange={e => handleChange('status', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+        className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 outline-none transition-shadow"
       >
         <option value="">Todos los estados</option>
         {Object.values(PROSPECT_STATUS).map(s => (
@@ -48,7 +53,7 @@ export function LeadFilters({ filters, onChange }) {
       <select
         value={local.source || ''}
         onChange={e => handleChange('source', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+        className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 outline-none transition-shadow"
       >
         <option value="">Todas las fuentes</option>
         <option value="google_maps">Google Maps</option>
@@ -57,7 +62,7 @@ export function LeadFilters({ filters, onChange }) {
       <select
         value={local.campaign_id || ''}
         onChange={e => handleChange('campaign_id', e.target.value)}
-        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+        className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-500 outline-none transition-shadow"
       >
         <option value="">Todas las campañas</option>
         {campaigns.map((c) => (

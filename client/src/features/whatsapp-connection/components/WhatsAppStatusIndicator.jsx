@@ -21,18 +21,18 @@ export function WhatsAppStatusIndicator() {
     }
   }
 
-  const color = connected === null ? 'text-gray-400' : connected ? 'text-green-500' : 'text-red-400';
+  const dotColor = connected === null ? 'bg-slate-500' : connected ? 'bg-emerald-500' : 'bg-rose-500';
   const label = connected === null ? 'Verificando...' : connected ? 'Conectado' : 'Desconectado';
 
   return (
     <button
       onClick={() => navigate('/whatsapp')}
-      className="w-full flex items-center gap-2 px-4 py-3 text-sm border-t border-gray-200 hover:bg-gray-50 transition-colors"
+      className="w-full flex items-center gap-3 px-4 py-3 text-sm border-t border-slate-800 hover:bg-slate-800/50 transition-colors"
       title={connected ? 'WhatsApp conectado' : 'Haz clic para conectar WhatsApp'}
     >
-      <span className={`text-lg leading-none ${color}`}>●</span>
-      <span className="text-gray-600">WhatsApp</span>
-      <span className={`ml-auto text-xs ${color}`}>{label}</span>
+      <span className={`w-2 h-2 rounded-full ${dotColor}`} />
+      <span className="text-slate-400">WhatsApp</span>
+      <span className={`ml-auto text-xs ${connected === null ? 'text-slate-500' : connected ? 'text-emerald-400' : 'text-rose-400'}`}>{label}</span>
     </button>
   );
 }

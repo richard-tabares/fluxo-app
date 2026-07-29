@@ -15,9 +15,12 @@ export function Sidebar() {
   const profile = useAuthStore((s) => s.profile);
 
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
-      <div className="h-16 flex items-center px-6 border-b border-gray-200">
-        <h1 className="text-xl font-bold text-indigo-600">ProspectAI</h1>
+    <aside className="w-64 bg-slate-900 flex flex-col">
+      <div className="h-16 flex items-center px-6 border-b border-slate-800">
+        <div className="w-8 h-8 rounded-lg gradient-accent flex items-center justify-center mr-3">
+          <span className="text-white font-bold text-sm">P</span>
+        </div>
+        <h1 className="text-lg font-bold text-white tracking-tight">ProspectAI</h1>
       </div>
       <nav className="flex-1 px-3 py-4 space-y-1">
         {navItems.map(item => (
@@ -25,14 +28,14 @@ export function Sidebar() {
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                 isActive
-                  ? 'bg-indigo-50 text-indigo-700'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                  ? 'bg-slate-800 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
               }`
             }
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
             </svg>
             {item.label}
@@ -40,8 +43,13 @@ export function Sidebar() {
         ))}
       </nav>
       <WhatsAppStatusIndicator />
-      <div className="px-4 py-4 border-t border-gray-200">
-        <p className="text-sm text-gray-500">{profile?.name || profile?.email}</p>
+      <div className="px-4 py-4 border-t border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+            {(profile?.name || profile?.email || 'U')[0].toUpperCase()}
+          </div>
+          <p className="text-sm text-slate-400 truncate">{profile?.name || profile?.email}</p>
+        </div>
       </div>
     </aside>
   );
