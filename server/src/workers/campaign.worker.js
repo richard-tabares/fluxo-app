@@ -32,7 +32,7 @@ function delay(ms) {
 }
 
 function renderTemplate(template, prospect) {
-  return template.replace(/\{\{name\}\}/g, prospect.name || '')
+  return template.replace(/\{\{name\}\}/g, prospect.business_name || prospect.name || '')
     .replace(/\{\{business_name\}\}/g, prospect.business_name || '')
     .replace(/\{\{location\}\}/g, prospect.address || '');
 }

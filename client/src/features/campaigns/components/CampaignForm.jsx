@@ -196,9 +196,9 @@ export function CampaignForm({ initial, onSave }) {
             onChange={e => updateField('message_template', e.target.value)}
             className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none transition-shadow text-sm"
             rows={4}
-            placeholder="Hola {{name}}, vi que tienes {{business_name}}..."
+            placeholder="Hola {{business_name}}, tenemos una propuesta para ti..."
           />
-          <p className="text-xs text-slate-400 mt-1.5">Usa {'{{name}}'} y {'{{business_name}}'} para personalizar</p>
+          <p className="text-xs text-slate-400 mt-1.5">Usa {'{{business_name}}'} para personalizar el mensaje</p>
           <div className="flex items-center gap-2 mt-3">
             <Button type="button" size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading}>
               {aiLoading ? 'Mejorando...' : <><Sparkles className="w-4 h-4" /> Mejorar</>}

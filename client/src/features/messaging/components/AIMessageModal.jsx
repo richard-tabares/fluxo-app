@@ -18,7 +18,7 @@ export function AIMessageModal({ open, onClose, selectedLead, onSend }) {
     try {
       const result = await generateAIMessage(
         selectedLead.id,
-        template || 'Hola {{name}}, queremos ofrecerte nuestros servicios...',
+        template || 'Hola {{business_name}}, queremos ofrecerte nuestros servicios...',
         tone
       );
       if (!result?.message) {
@@ -50,7 +50,7 @@ export function AIMessageModal({ open, onClose, selectedLead, onSend }) {
             onChange={e => setTemplate(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
             rows={3}
-            placeholder="Hola {{name}}, en {{business_name}}..."
+            placeholder="Hola {{business_name}}, tenemos una propuesta..."
           />
         </div>
         <div>

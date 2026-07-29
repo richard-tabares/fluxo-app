@@ -194,7 +194,7 @@ export function ImportCampaignModal({ open, onClose }) {
             rows={3}
             placeholder="Hola {{business_name}}, vi que tienes..."
           />
-          <p className="text-xs text-gray-400 mt-1">Usa {'{{business_name}}'} y {'{{name}}'} para personalizar</p>
+          <p className="text-xs text-gray-400 mt-1">Usa {'{{business_name}}'} para personalizar el mensaje</p>
           <div className="flex items-center gap-2 mt-2">
             <Button type="button" size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading}>
               {aiLoading ? 'Mejorando...' : <><Sparkles className="w-4 h-4" /> Mejorar</>}

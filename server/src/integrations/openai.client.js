@@ -58,8 +58,7 @@ export class OpenAIIntegration {
     const prompt = `Eres un asistente de ventas B2B. Genera un mensaje de WhatsApp personalizado y natural para un prospecto.
 
 Datos del prospecto:
-- Nombre: ${prospectData.name || 'cliente'}
-- Negocio: ${prospectData.business_name || ''}
+- Negocio: ${prospectData.business_name || prospectData.name || 'cliente'}
 - Ubicación: ${prospectData.address || ''}
 - Fuente: ${prospectData.source || ''}
 
@@ -69,7 +68,7 @@ Tono: ${tone === 'professional' ? 'Profesional pero amigable' : tone === 'casual
 
 Reglas:
 - Máximo 200 caracteres
-- Personaliza con el nombre del prospecto
+- Personaliza con el nombre del negocio del prospecto
 - No suenes a spam
 - Incluye una pregunta al final para incentivar respuesta
 - Varía la estructura respecto al template base
@@ -137,7 +136,7 @@ Instrucciones del usuario: "${instructions}"
 Tono: ${toneLabel}
 
 Reglas:
-- El template DEBE incluir placeholders como {{name}} y {{business_name}} donde corresponda. NO incluyas {{location}}
+- El template DEBE incluir el placeholder {{business_name}} donde corresponda. No uses {{name}} ni {{location}}
 - Máximo 300 caracteres
 - Debe sonar natural, no a spam
 - Incluye una pregunta al final para incentivar respuesta
