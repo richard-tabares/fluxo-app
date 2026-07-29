@@ -139,3 +139,5 @@ supabase db query --workdir . "SELECT ..."
 - `fix(client)`: `leadStore.updateLead` retorna el lead actualizado para que EditLeadModal pueda refrescar el estado local sin que la página muestre "Lead no encontrado"
 - `feat(client)`: botón "Agregar lead" en tab Leads de CampaignDetailPage — `AddLeadModal` acepta `defaultCampaignId` y oculta selector de campaña; omite fetch de campañas cuando `defaultCampaignId` está presente (evita loop de requests)
 - `style(client)`: eliminar columna Score de LeadTable — no se usa el campo score en el flujo actual
+- `feat(client)`: adicionar iconos lucide-react a todos los botones (22 componentes) — LoginForm, RegisterForm, CampaignForm, CampaignList, ImportCampaignModal, CampaignDetailPage, CampaignEditPage, AddLeadModal, EditLeadModal, LeadTable, LeadDetailPage, LeadsPage, AIMessageModal, ChatView, SettingsPage, WhatsAppConnectionPanel, WhatsAppStatusIndicator; `gap-1.5` en `Button` base para separación icono-texto
+- `style(client)`: contenedor consistente al ancho del navegador — `max-w-7xl mx-auto` en MainLayout; eliminar `max-w-*` dispares de CampaignDetailPage, LeadDetailPage, SettingsPage, WhatsAppConnectionPage

@@ -3,6 +3,7 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
+- [] en la seccion de mensajes, debe salir 
 - [] los boton de las modales deben ir a la derecha, siempre el boton de accion importante debe ir a la derecha, y el boton de cancelar a la izquierda
 - [] vamos a crear ua skill del diseño para que se use al momento de diseñar la aplicacion, para que se mantenga un estilo uniforme en toda la aplicacion
 - [] en la seccion de mensajes solo se esta mostrando los primeros negocios y esto es porque aplicamos paginacion en la seccion de lead
@@ -10,10 +11,10 @@
    - [] en esta seccion de mensajes no debe haber paginacion, debe mostrar todos los leads de la campaña, pero solo los que tengan mensajes asociados
 
 ## En progreso
-- [] vamos a adicionar a todos los botones un icono relacionados con cada boton y ojo cuida el padding o margin entre el icono y el texto del boton, que se vea bien
-- [] ajusta contenedor al ancho del navegador, revisar todas las secciones
 
 ## Finalizado
+- [x] vamos a adicionar a todos los botones un icono relacionados con cada boton y ojo cuida el padding o margin entre el icono y el texto del boton, que se vea bien
+- [x] ajusta contenedor al ancho del navegador, revisar todas las secciones
 - [x] quitar la columna del score en la seccion de leads, ya que no estamos usando score para nada
 - [x] adicionar boton de crear lead manualmente en la seccion de campaña, para crear un lead manualmente
 - [x] opcion para editar lead dentro del lead
