@@ -3,7 +3,7 @@ import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
 import { useLeadStore } from '../stores/leadStore';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { X, Plus } from 'lucide-react';
+import { X, Plus, Save } from 'lucide-react';
 
 export function EditLeadModal({ open, onClose, lead, onUpdate }) {
   const updateLead = useLeadStore((s) => s.updateLead);
@@ -204,10 +204,10 @@ export function EditLeadModal({ open, onClose, lead, onUpdate }) {
 
         <div className="flex justify-end gap-3">
           <Button variant="secondary" onClick={handleClose}>
-            Cancelar
+            <X className="w-4 h-4" /> Cancelar
           </Button>
           <Button onClick={handleSave} disabled={saving}>
-            {saving ? 'Guardando...' : 'Guardar cambios'}
+            {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> Guardar cambios</>}
           </Button>
         </div>
       </div>

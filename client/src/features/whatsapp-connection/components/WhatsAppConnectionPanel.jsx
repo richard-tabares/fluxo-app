@@ -2,7 +2,7 @@ import { Button } from '../../../shared/components/Button';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import { useWhatsAppConnection } from '../hooks/useWhatsAppConnection';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Smartphone, LogOut } from 'lucide-react';
 
 const STATUS_LABELS = {
   checking: { label: 'Verificando...', color: 'text-slate-500' },
@@ -45,12 +45,12 @@ export function WhatsAppConnectionPanel() {
       <div className="mt-4 flex gap-2">
         {!connection.connected && connection.status !== 'connecting' && (
           <Button onClick={connection.startConnection} disabled={connection.loading}>
-            Conectar WhatsApp
+            <Smartphone className="w-4 h-4" /> Conectar WhatsApp
           </Button>
         )}
         {connection.connected && (
           <Button variant="danger" onClick={connection.disconnect}>
-            Desconectar
+            <LogOut className="w-4 h-4" /> Desconectar
           </Button>
         )}
       </div>

@@ -3,7 +3,7 @@ import { Button } from '../../../shared/components/Button';
 import { MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
 import { generateAIMessage } from '../services/messageService';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { MessageCircle, Sparkles } from 'lucide-react';
+import { MessageCircle, Sparkles, Send } from 'lucide-react';
 
 function formatTime(msg) {
   const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
@@ -143,7 +143,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
           </select>
           <div className="flex-1" />
           <Button type="submit" size="sm" disabled={sending || !input.trim()}>
-            {sending ? 'Enviando...' : 'Enviar'}
+            {sending ? 'Enviando...' : <><Send className="w-4 h-4" /> Enviar</>}
           </Button>
         </div>
       </form>

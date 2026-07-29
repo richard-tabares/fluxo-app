@@ -7,7 +7,7 @@ import { LeadFilters } from '../components/LeadFilters';
 import { AddLeadModal } from '../components/AddLeadModal';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Button } from '../../../shared/components/Button';
-import { Plus } from 'lucide-react';
+import { Plus, Table, Columns3 } from 'lucide-react';
 
 export function LeadsPage() {
   const [view, setView] = useState('table');
@@ -31,14 +31,14 @@ export function LeadsPage() {
             size="sm"
             onClick={() => setView('table')}
           >
-            Tabla
+            <Table className="w-4 h-4" /> Tabla
           </Button>
           <Button
             variant={view === 'kanban' ? 'primary' : 'secondary'}
             size="sm"
             onClick={() => setView('kanban')}
           >
-            Kanban
+            <Columns3 className="w-4 h-4" /> Kanban
           </Button>
         </div>
       </div>

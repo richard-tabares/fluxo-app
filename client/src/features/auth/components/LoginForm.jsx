@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { Button } from '../../../shared/components/Button';
+import { LogIn } from 'lucide-react';
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -55,7 +56,7 @@ export function LoginForm() {
       </div>
 
       <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? 'Ingresando...' : 'Ingresar'}
+        {loading ? 'Ingresando...' : <><LogIn className="w-4 h-4" /> Ingresar</>}
       </Button>
 
       <p className="text-center text-sm text-slate-500">

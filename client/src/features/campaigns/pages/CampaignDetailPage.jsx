@@ -11,14 +11,14 @@ import { LeadTable } from '../../leads/components/LeadTable';
 import { CAMPAIGN_STATUS_LABELS, CAMPAIGN_STATUS } from '../../../shared/utils/constants';
 import { formatDate } from '../../../shared/utils/formatters';
 import { useState, useEffect, useCallback } from 'react';
-import { Trash2, ArrowLeft, Plus } from 'lucide-react';
+import { Trash2, ArrowLeft, Plus, Info, Users, Search, Send, PauseCircle, PlayCircle, X } from 'lucide-react';
 import { AddLeadModal } from '../../leads/components/AddLeadModal';
 import { createLead } from '../../leads/services/leadService';
 import { getLeads } from '../../leads/services/leadService';
 
 const TABS = [
-  { key: 'info', label: 'Información' },
-  { key: 'leads', label: 'Leads' },
+  { key: 'info', label: 'Información', icon: Info },
+  { key: 'leads', label: 'Leads', icon: Users },
 ];
 
 export function CampaignDetailPage() {
@@ -136,11 +136,11 @@ export function CampaignDetailPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <button onClick={() => navigate('/campaigns')} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
-            <ArrowLeft className="w-4 h-4 inline" /> Volver a campañas
+          <button onClick={() => navigate('/campaigns')} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Volver a campañas
           </button>
           <h1 className="text-2xl font-bold text-slate-900">{campaignDetail.name}</h1>
         </div>
@@ -154,13 +154,13 @@ export function CampaignDetailPage() {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
-              activeTab === tab.key
-                ? 'border-violet-600 text-violet-700'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            {tab.label}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
+                activeTab === tab.key
+                  ? 'border-violet-600 text-violet-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" /> {tab.label}
           </button>
         ))}
       </div>
@@ -216,21 +216,21 @@ export function CampaignDetailPage() {
 
           <div className="flex flex-wrap gap-3">
             <Button onClick={handleRunScraping} disabled={scraping}>
-              {scraping ? 'Buscando...' : 'Ejecutar búsqueda en Google Maps'}
+              {scraping ? 'Buscando...' : <><Search className="w-4 h-4" /> Ejecutar búsqueda en Google Maps</>}
             </Button>
             {campaignDetail.status === CAMPAIGN_STATUS.ACTIVE && (
               <Button onClick={() => setShowSendConfirm(true)} disabled={sending}>
-                {sending ? 'Enviando...' : 'Enviar mensajes a prospectos'}
+                {sending ? 'Enviando...' : <><Send className="w-4 h-4" /> Enviar mensajes a prospectos</>}
               </Button>
             )}
             <Button variant="secondary" onClick={handleToggleStatus}>
-              {campaignDetail.status === CAMPAIGN_STATUS.ACTIVE ? 'Pausar campaña' : 'Activar campaña'}
+              {campaignDetail.status === CAMPAIGN_STATUS.ACTIVE ? <><PauseCircle className="w-4 h-4" /> Pausar campaña</> : <><PlayCircle className="w-4 h-4" /> Activar campaña</>}
             </Button>
             <Button variant="secondary" onClick={() => navigate(`/campaigns/${id}/edit`)}>
               Editar
             </Button>
             <Button variant="danger" onClick={() => setShowDeleteConfirm(true)}>
-              Eliminar
+              <Trash2 className="w-4 h-4" /> Eliminar
             </Button>
           </div>
         </div>
@@ -242,11 +242,11 @@ export function CampaignDetailPage() {
             <p className="text-sm text-slate-500">{leadsTotal} leads en total</p>
             <div className="flex gap-2">
               <Button size="sm" onClick={() => setShowAddLeadModal(true)}>
-                <Plus className="w-4 h-4 mr-1.5" />
+                <Plus className="w-4 h-4" />
                 Agregar lead
               </Button>
               <Button variant="danger" size="sm" onClick={() => setShowDeleteLeadsConfirm(true)}>
-                <Trash2 className="w-4 h-4 mr-1.5" />
+                <Trash2 className="w-4 h-4" />
                 Eliminar todos
               </Button>
             </div>
@@ -287,12 +287,12 @@ export function CampaignDetailPage() {
           Esta acción no se puede deshacer.
         </p>
         <div className="flex gap-3 justify-end">
-          <Button variant="secondary" onClick={() => setShowSendConfirm(false)}>
-            Cancelar
-          </Button>
-          <Button onClick={() => { setShowSendConfirm(false); handleSendMessages(); }}>
-            Enviar
-          </Button>
+              <Button variant="secondary" onClick={() => setShowSendConfirm(false)}>
+                <X className="w-4 h-4" /> Cancelar
+              </Button>
+              <Button onClick={() => { setShowSendConfirm(false); handleSendMessages(); }}>
+                <Send className="w-4 h-4" /> Enviar
+              </Button>
         </div>
       </Modal>
 
@@ -303,10 +303,10 @@ export function CampaignDetailPage() {
         </p>
         <div className="flex gap-3 justify-end">
           <Button variant="secondary" onClick={() => setShowDeleteLeadsConfirm(false)}>
-            Cancelar
+            <X className="w-4 h-4" /> Cancelar
           </Button>
           <Button variant="danger" onClick={() => { setShowDeleteLeadsConfirm(false); handleDeleteLeads(); }}>
-            Eliminar todos
+            <Trash2 className="w-4 h-4" /> Eliminar todos
           </Button>
         </div>
       </Modal>
@@ -318,10 +318,10 @@ export function CampaignDetailPage() {
         </p>
         <div className="flex gap-3 justify-end">
           <Button variant="secondary" onClick={() => setShowDeleteConfirm(false)}>
-            Cancelar
+            <X className="w-4 h-4" /> Cancelar
           </Button>
           <Button variant="danger" onClick={handleDelete}>
-            Eliminar
+            <Trash2 className="w-4 h-4" /> Eliminar
           </Button>
         </div>
       </Modal>

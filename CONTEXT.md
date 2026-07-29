@@ -138,3 +138,4 @@ supabase db query --workdir . "SELECT ..."
 - `feat(client)`: editar lead desde LeadDetailPage — nuevo componente `EditLeadModal` con formulario para nombre, teléfono, email, negocio, dirección, web, score y tags (pills); botón "Editar" con icono Pencil en acciones; usa `leadStore.updateLead` con optimistic update
 - `fix(client)`: `leadStore.updateLead` retorna el lead actualizado para que EditLeadModal pueda refrescar el estado local sin que la página muestre "Lead no encontrado"
 - `feat(client)`: botón "Agregar lead" en tab Leads de CampaignDetailPage — `AddLeadModal` acepta `defaultCampaignId` y oculta selector de campaña; omite fetch de campañas cuando `defaultCampaignId` está presente (evita loop de requests)
+- `style(client)`: eliminar columna Score de LeadTable — no se usa el campo score en el flujo actual

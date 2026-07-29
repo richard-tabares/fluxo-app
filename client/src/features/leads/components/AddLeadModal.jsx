@@ -3,6 +3,7 @@ import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
 import { PROSPECT_STATUS, SOURCE_LABELS } from '../../../shared/utils/constants';
 import { useCampaignStore } from '../../campaigns/stores/campaignStore';
+import { Save, X } from 'lucide-react';
 
 export function AddLeadModal({ open, onClose, onCreated, defaultCampaignId }) {
   const [form, setForm] = useState({
@@ -175,10 +176,10 @@ export function AddLeadModal({ open, onClose, onCreated, defaultCampaignId }) {
 
         <div className="flex gap-3 pt-2">
           <Button type="submit" disabled={saving}>
-            {saving ? 'Guardando...' : 'Guardar Lead'}
+            {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> Guardar Lead</>}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>
-            Cancelar
+            <X className="w-4 h-4" /> Cancelar
           </Button>
         </div>
       </form>

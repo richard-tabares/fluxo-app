@@ -11,7 +11,7 @@ import { PROSPECT_STATUS_LABELS, SOURCE_LABELS, MESSAGE_STATUS_LABELS } from '..
 import { formatDate } from '../../../shared/utils/formatters';
 import { getConversation } from '../../../features/messaging/services/messageService';
 import { EditLeadModal } from '../components/EditLeadModal';
-import { MessageCircle, ArrowLeft, ArrowRight, Pencil } from 'lucide-react';
+import { MessageCircle, ArrowLeft, ArrowRight, Pencil, Circle, Phone, MessageSquare, Star, XCircle, Send, Trash2, X } from 'lucide-react';
 
 function formatTime(msg) {
   const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
@@ -80,8 +80,16 @@ export function LeadDetailPage() {
 
   const recentMessages = messages.slice(-5);
 
+  const STATUS_ICONS = {
+    new: Circle,
+    contacted: Phone,
+    responded: MessageSquare,
+    qualified: Star,
+    lost: XCircle,
+  };
+
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6">
       <div>
         <button onClick={() => {
           if (lead.campaign_id) {
@@ -89,8 +97,8 @@ export function LeadDetailPage() {
           } else {
             navigate(-1);
           }
-        }} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
-          <ArrowLeft className="w-4 h-4 inline" /> Volver
+        }} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Volver
         </button>
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900">{lead.name || 'Sin nombre'}</h1>
@@ -195,7 +203,7 @@ export function LeadDetailPage() {
               variant={lead.status === status ? 'primary' : 'secondary'}
               onClick={() => handleStatusChange(status)}
             >
-              {config.label}
+              {(() => { const Icon = STATUS_ICONS[status] || Circle; return <Icon className="w-3.5 h-3.5" />; })()} {config.label}
             </Button>
           ))}
         </div>
@@ -215,13 +223,13 @@ export function LeadDetailPage() {
 
       <div className="flex gap-3">
         <Button onClick={() => navigate(`/messages?prospect=${lead.id}`)}>
-          Enviar mensaje
+          <Send className="w-4 h-4" /> Enviar mensaje
         </Button>
         <Button variant="secondary" onClick={() => setShowEditModal(true)}>
           <Pencil className="w-4 h-4" /> Editar
         </Button>
         <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
-          Eliminar lead
+          <Trash2 className="w-4 h-4" /> Eliminar lead
         </Button>
       </div>
 
@@ -239,10 +247,10 @@ export function LeadDetailPage() {
         </p>
         <div className="flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
-            Cancelar
+            <X className="w-4 h-4" /> Cancelar
           </Button>
           <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-            {deleting ? 'Eliminando...' : 'Eliminar'}
+            {deleting ? 'Eliminando...' : <><Trash2 className="w-4 h-4" /> Eliminar</>}
           </Button>
         </div>
       </Modal>

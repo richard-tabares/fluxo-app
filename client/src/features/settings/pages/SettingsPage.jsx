@@ -5,6 +5,7 @@ import { ApifyConfig, AIConfig } from '../components/ConfigForms';
 import { Button } from '../../../shared/components/Button';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { useUIStore } from '../../../shared/stores/uiStore';
+import { MessageCircle, Save } from 'lucide-react';
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export function SettingsPage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">Configuración</h1>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
@@ -68,14 +69,14 @@ export function SettingsPage() {
             </div>
           </div>
           <Button variant="secondary" size="sm" onClick={() => navigate('/whatsapp')}>
-            Ir a conectar WhatsApp
+            <MessageCircle className="w-4 h-4" /> Ir a conectar WhatsApp
           </Button>
         </div>
         <hr className="border-slate-200" />
         <AIConfig config={form} onChange={updateField} />
         <hr className="border-slate-200" />
         <Button onClick={handleSave} disabled={saving}>
-          {saving ? 'Guardando...' : 'Guardar configuración'}
+          {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> Guardar configuración</>}
         </Button>
       </div>
     </div>

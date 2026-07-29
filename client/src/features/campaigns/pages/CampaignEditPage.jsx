@@ -17,8 +17,8 @@ export function CampaignEditPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(`/campaigns/${id}`)} className="text-sm text-slate-500 hover:text-slate-700 transition-colors">
-          <ArrowLeft className="w-4 h-4 inline" /> Volver
+        <button onClick={() => navigate(`/campaigns/${id}`)} className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 transition-colors">
+          <ArrowLeft className="w-4 h-4" /> Volver
         </button>
         <h1 className="text-2xl font-bold text-slate-900">Editar campaña</h1>
       </div>

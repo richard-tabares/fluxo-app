@@ -5,7 +5,7 @@ import { LocationAutocomplete } from '../../../shared/components/LocationAutocom
 import { useCampaignStore } from '../stores/campaignStore';
 import { generateTemplate } from '../services/campaignService';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { X, Sparkles, Plus } from 'lucide-react';
+import { X, Sparkles, Plus, Save } from 'lucide-react';
 
 export function CampaignForm({ initial, onSave }) {
   const navigate = useNavigate();
@@ -152,8 +152,8 @@ export function CampaignForm({ initial, onSave }) {
               )}
             </div>
           ))}
-          <button type="button" onClick={addSearchString} className="text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors">
-            <Plus className="w-4 h-4 inline" /> Agregar otra palabra clave
+          <button type="button" onClick={addSearchString} className="inline-flex items-center gap-1.5 text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors">
+            <Plus className="w-4 h-4" /> Agregar otra palabra clave
           </button>
         </div>
 
@@ -278,10 +278,10 @@ export function CampaignForm({ initial, onSave }) {
 
       <div className="flex gap-3">
         <Button type="submit" disabled={saving}>
-          {saving ? 'Guardando...' : (initial ? 'Actualizar campaña' : 'Crear campaña')}
+          {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> {initial ? 'Actualizar campaña' : 'Crear campaña'}</>}
         </Button>
         <Button type="button" variant="secondary" onClick={() => navigate('/campaigns')}>
-          Cancelar
+          <X className="w-4 h-4" /> Cancelar
         </Button>
       </div>
 

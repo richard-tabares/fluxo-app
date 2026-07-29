@@ -3,7 +3,7 @@ import { PROSPECT_STATUS_LABELS, SOURCE_LABELS } from '../../../shared/utils/con
 import { formatDate, truncate } from '../../../shared/utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../shared/components/Button';
-import { Users } from 'lucide-react';
+import { Users, ChevronDown } from 'lucide-react';
 
 export function LeadTable({ leads, total, loadingMore, hasMore, onLoadMore }) {
   const navigate = useNavigate();
@@ -77,7 +77,7 @@ export function LeadTable({ leads, total, loadingMore, hasMore, onLoadMore }) {
                   Cargando...
                 </span>
               ) : (
-                'Cargar más'
+                <><ChevronDown className="w-4 h-4" /> Cargar más</>
               )}
             </Button>
           )}

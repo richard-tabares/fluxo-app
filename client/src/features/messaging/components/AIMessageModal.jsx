@@ -3,6 +3,7 @@ import { Modal } from '../../../shared/components/Modal';
 import { Button } from '../../../shared/components/Button';
 import { generateAIMessage } from '../services/messageService';
 import { useUIStore } from '../../../shared/stores/uiStore';
+import { Sparkles, Send } from 'lucide-react';
 
 export function AIMessageModal({ open, onClose, selectedLead, onSend }) {
   const [template, setTemplate] = useState('');
@@ -66,7 +67,7 @@ export function AIMessageModal({ open, onClose, selectedLead, onSend }) {
           </select>
         </div>
         <Button onClick={handleGenerateAI} disabled={aiLoading} size="sm">
-          {aiLoading ? 'Generando...' : 'Generar mensaje'}
+          {aiLoading ? 'Generando...' : <><Sparkles className="w-4 h-4" /> Generar mensaje</>}
         </Button>
         {aiMessage && (
           <div>
@@ -80,7 +81,7 @@ export function AIMessageModal({ open, onClose, selectedLead, onSend }) {
                 addToast(err.response?.data?.message || 'Error al enviar mensaje', 'error');
               }
             }}>
-              Usar este mensaje
+              <Send className="w-4 h-4" /> Usar este mensaje
             </Button>
           </div>
         )}

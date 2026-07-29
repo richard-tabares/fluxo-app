@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../../../shared/hooks/useAuth';
 import { Button } from '../../../shared/components/Button';
+import { UserPlus } from 'lucide-react';
 
 export function RegisterForm() {
   const { register } = useAuth();
@@ -84,7 +85,7 @@ export function RegisterForm() {
       </div>
 
       <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? 'Registrando...' : 'Crear cuenta'}
+        {loading ? 'Registrando...' : <><UserPlus className="w-4 h-4" /> Crear cuenta</>}
       </Button>
 
       <p className="text-center text-sm text-slate-500">

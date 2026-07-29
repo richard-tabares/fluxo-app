@@ -5,7 +5,7 @@ import { formatDate } from '../../../shared/utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../shared/components/Button';
 import { ImportCampaignModal } from './ImportCampaignModal';
-import { Zap } from 'lucide-react';
+import { Zap, Upload, Plus } from 'lucide-react';
 
 export function CampaignList({ campaigns, onRefresh }) {
   const navigate = useNavigate();
@@ -17,10 +17,10 @@ export function CampaignList({ campaigns, onRefresh }) {
         <h3 className="font-semibold text-gray-900">Todas las campañas</h3>
         <div className="flex gap-2">
           <Button size="sm" variant="secondary" onClick={() => setShowImportModal(true)}>
-            Importar JSON
+            <Upload className="w-4 h-4" /> Importar JSON
           </Button>
           <Button size="sm" onClick={() => navigate('/campaigns/new')}>
-            Nueva campaña
+            <Plus className="w-4 h-4" /> Nueva campaña
           </Button>
         </div>
       </div>
@@ -49,7 +49,7 @@ export function CampaignList({ campaigns, onRefresh }) {
             <Zap className="w-10 h-10 mx-auto mb-3 text-slate-300" />
             <p className="text-sm text-slate-500">No hay campañas todavía</p>
             <Button size="sm" className="mt-3" onClick={() => navigate('/campaigns/new')}>
-              Crear primera campaña
+              <Plus className="w-4 h-4" /> Crear primera campaña
             </Button>
           </div>
         )}

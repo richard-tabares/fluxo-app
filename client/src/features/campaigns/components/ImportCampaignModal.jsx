@@ -5,7 +5,7 @@ import { Button } from '../../../shared/components/Button';
 import { useCampaignStore } from '../stores/campaignStore';
 import { generateTemplate } from '../services/campaignService';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { Upload, Sparkles } from 'lucide-react';
+import { Upload, Sparkles, X } from 'lucide-react';
 
 export function ImportCampaignModal({ open, onClose }) {
   const navigate = useNavigate();
@@ -275,10 +275,10 @@ export function ImportCampaignModal({ open, onClose }) {
 
         <div className="flex gap-3 pt-2">
           <Button type="submit" disabled={saving || !parsedProspects}>
-            {saving ? 'Importando...' : 'Importar'}
+            {saving ? 'Importando...' : <><Upload className="w-4 h-4" /> Importar</>}
           </Button>
           <Button type="button" variant="secondary" onClick={handleClose}>
-            Cancelar
+            <X className="w-4 h-4" /> Cancelar
           </Button>
         </div>
       </form>
