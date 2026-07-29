@@ -3,13 +3,13 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
-- [] quitar la columna del score en la seccion de leads, ya que no estamos usando score para nada
 - [] ajusta contenedor al ancho del navegador, revisar todas las secciones
 
 ## En progreso
-- [] adicionar boton de crear lead manualmente, antes lo teniamos en laseccion leads, pero como la quitamos se fue este boton, ahora este boton debe estar en la seccion de campaña, para crear un lead manualmente
+- [] quitar la columna del score en la seccion de leads, ya que no estamos usando score para nada
 
 ## Finalizado
+- [x] adicionar boton de crear lead manualmente en la seccion de campaña, para crear un lead manualmente
 - [x] opcion para editar lead dentro del lead
 - [x] adicionar nombre de la campaña en la seccion de mensajes y asi poder identificar cada lead
 - [x] al editar la campaña no carga pagina
