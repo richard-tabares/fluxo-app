@@ -4,7 +4,7 @@ import { Button } from '../../../shared/components/Button';
 import { PROSPECT_STATUS, SOURCE_LABELS } from '../../../shared/utils/constants';
 import { useCampaignStore } from '../../campaigns/stores/campaignStore';
 
-export function AddLeadModal({ open, onClose, onCreated }) {
+export function AddLeadModal({ open, onClose, onCreated, defaultCampaignId }) {
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -15,15 +15,15 @@ export function AddLeadModal({ open, onClose, onCreated }) {
     source: 'manual',
     status: PROSPECT_STATUS.NEW,
     tags: '',
-    campaign_id: '',
+    campaign_id: defaultCampaignId || '',
   });
   const [saving, setSaving] = useState(false);
   const fetchCampaigns = useCampaignStore((s) => s.fetchCampaigns);
   const campaigns = useCampaignStore((s) => s.campaigns);
 
   useEffect(() => {
-    if (open) fetchCampaigns();
-  }, [open, fetchCampaigns]);
+    if (open && !defaultCampaignId) fetchCampaigns();
+  }, [open, defaultCampaignId, fetchCampaigns]);
 
   function updateField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -51,7 +51,7 @@ export function AddLeadModal({ open, onClose, onCreated }) {
         source: 'manual',
         status: PROSPECT_STATUS.NEW,
         tags: '',
-        campaign_id: '',
+        campaign_id: defaultCampaignId || '',
       });
       onClose();
     } catch (err) {
@@ -144,19 +144,21 @@ export function AddLeadModal({ open, onClose, onCreated }) {
               ))}
             </select>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Campaña</label>
-            <select
-              value={form.campaign_id}
-              onChange={(e) => updateField('campaign_id', e.target.value)}
-              className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none transition-shadow text-sm"
-            >
-              <option value="">Sin campaña</option>
-              {campaigns.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
+          {!defaultCampaignId && (
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Campaña</label>
+              <select
+                value={form.campaign_id}
+                onChange={(e) => updateField('campaign_id', e.target.value)}
+                className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none transition-shadow text-sm"
+              >
+                <option value="">Sin campaña</option>
+                {campaigns.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div>

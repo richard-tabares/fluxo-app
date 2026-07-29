@@ -11,7 +11,9 @@ import { LeadTable } from '../../leads/components/LeadTable';
 import { CAMPAIGN_STATUS_LABELS, CAMPAIGN_STATUS } from '../../../shared/utils/constants';
 import { formatDate } from '../../../shared/utils/formatters';
 import { useState, useEffect, useCallback } from 'react';
-import { Trash2, ArrowLeft } from 'lucide-react';
+import { Trash2, ArrowLeft, Plus } from 'lucide-react';
+import { AddLeadModal } from '../../leads/components/AddLeadModal';
+import { createLead } from '../../leads/services/leadService';
 import { getLeads } from '../../leads/services/leadService';
 
 const TABS = [
@@ -37,6 +39,7 @@ export function CampaignDetailPage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeleteLeadsConfirm, setShowDeleteLeadsConfirm] = useState(false);
   const [showSendConfirm, setShowSendConfirm] = useState(false);
+  const [showAddLeadModal, setShowAddLeadModal] = useState(false);
 
   const [leads, setLeads] = useState([]);
   const [leadsTotal, setLeadsTotal] = useState(0);
@@ -237,10 +240,16 @@ export function CampaignDetailPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-500">{leadsTotal} leads en total</p>
-            <Button variant="danger" size="sm" onClick={() => setShowDeleteLeadsConfirm(true)}>
-              <Trash2 className="w-4 h-4 mr-1.5" />
-              Eliminar todos
-            </Button>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => setShowAddLeadModal(true)}>
+                <Plus className="w-4 h-4 mr-1.5" />
+                Agregar lead
+              </Button>
+              <Button variant="danger" size="sm" onClick={() => setShowDeleteLeadsConfirm(true)}>
+                <Trash2 className="w-4 h-4 mr-1.5" />
+                Eliminar todos
+              </Button>
+            </div>
           </div>
           {leadsLoading ? (
             <LoadingSpinner />
@@ -255,6 +264,22 @@ export function CampaignDetailPage() {
           )}
         </div>
       )}
+
+      <AddLeadModal
+        open={showAddLeadModal}
+        onClose={() => setShowAddLeadModal(false)}
+        defaultCampaignId={id}
+        onCreated={async (data) => {
+          try {
+            await createLead(data);
+            addToast('Lead creado correctamente', 'success');
+            setShowAddLeadModal(false);
+            fetchLeads(1);
+          } catch (err) {
+            addToast('Error al crear lead: ' + (err.response?.data?.error || err.message), 'error');
+          }
+        }}
+      />
 
       <Modal open={showSendConfirm} onClose={() => setShowSendConfirm(false)} title="Enviar mensajes a prospectos">
         <p className="text-slate-600 mb-4 text-sm">

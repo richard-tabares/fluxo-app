@@ -70,6 +70,7 @@ export const useLeadStore = create((set, get) => ({
     try {
       const updated = await updateLead(id, data);
       set({ leads: current.map((l) => (l.id === id ? updated : l)) });
+      return updated;
     } catch (err) {
       set({ leads: current });
       throw err;
