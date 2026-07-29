@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
+import { ArrowRight } from 'lucide-react';
 
 export function QRCodeDisplay({ qrString }) {
   const canvasRef = useRef(null);
@@ -19,7 +20,7 @@ export function QRCodeDisplay({ qrString }) {
   return (
     <div className="flex flex-col items-center gap-3 p-4 bg-white rounded-xl border border-slate-200">
       <canvas ref={canvasRef} className="rounded-lg" />
-      <p className="text-sm text-slate-500">Escanea con WhatsApp → Vincular dispositivo</p>
+      <p className="text-sm text-slate-500">Escanea con WhatsApp <ArrowRight className="w-4 h-4 inline" /> Vincular dispositivo</p>
     </div>
   );
 }

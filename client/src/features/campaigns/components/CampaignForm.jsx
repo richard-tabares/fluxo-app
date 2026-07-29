@@ -5,6 +5,7 @@ import { LocationAutocomplete } from '../../../shared/components/LocationAutocom
 import { useCampaignStore } from '../stores/campaignStore';
 import { generateTemplate } from '../services/campaignService';
 import { useUIStore } from '../../../shared/stores/uiStore';
+import { X, Sparkles, Plus } from 'lucide-react';
 
 export function CampaignForm({ initial, onSave }) {
   const navigate = useNavigate();
@@ -151,13 +152,13 @@ export function CampaignForm({ initial, onSave }) {
               />
               {form.search_config.searchStrings.length > 1 && (
                 <button type="button" onClick={() => removeSearchString(i)} className="text-rose-500 hover:text-rose-700 px-2 transition-colors">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                  <X className="w-5 h-5" />
                 </button>
               )}
             </div>
           ))}
           <button type="button" onClick={addSearchString} className="text-sm text-violet-600 hover:text-violet-700 font-medium transition-colors">
-            + Agregar otra palabra clave
+            <Plus className="w-4 h-4 inline" /> Agregar otra palabra clave
           </button>
         </div>
 
@@ -200,7 +201,7 @@ export function CampaignForm({ initial, onSave }) {
           <p className="text-xs text-slate-400 mt-1.5">Usa {'{{name}}'} y {'{{business_name}}'} para personalizar</p>
           <div className="flex items-center gap-2 mt-3">
             <Button type="button" size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading}>
-              {aiLoading ? 'Mejorando...' : '✨ Mejorar'}
+              {aiLoading ? 'Mejorando...' : <><Sparkles className="w-4 h-4" /> Mejorar</>}
             </Button>
             <select
               value={tone}

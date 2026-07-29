@@ -10,10 +10,11 @@
 - [] opcion para editar lead dentro del lead
 
 ## En progreso
-- [ ] icono de eliminar de leads de toda la campaña con modal de confirmacion antes de eliminar
-- [ ] verificar iconos de la aplicacion, que todo se usen con lucide-react, que no se utilice svg ni otras librerias de iconos, solo lucide-react
+- [] verificar iconos de la aplicacion, que todo se usen con lucide-react, que no se utilice svg ni otras librerias de iconos, solo lucide-react
+- [] el boton de eliminar campaña dentro de cada campaña tambien debe eliminar todos los leads asociados a la campaña, y debe aparecer un modal de confirmacion antes de eliminar la campaña
 
 ## Finalizado
+- [x] icono de eliminar de leads de toda la campaña con modal de confirmacion antes de eliminar
 - [x] Agregar lead desde un archivo CSV
 - [x] mejorar diseño frontend a la aplicacion
 - [x] variar mensajes automaticos enviados al usuario desde el boton enviar mensajes a prospectos

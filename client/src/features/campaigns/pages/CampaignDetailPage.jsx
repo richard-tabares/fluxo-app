@@ -11,7 +11,7 @@ import { LeadTable } from '../../leads/components/LeadTable';
 import { CAMPAIGN_STATUS_LABELS, CAMPAIGN_STATUS } from '../../../shared/utils/constants';
 import { formatDate } from '../../../shared/utils/formatters';
 import { useState, useEffect, useCallback } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, ArrowLeft } from 'lucide-react';
 import { getLeads } from '../../leads/services/leadService';
 
 const TABS = [
@@ -137,7 +137,7 @@ export function CampaignDetailPage() {
       <div className="flex items-center justify-between">
         <div>
           <button onClick={() => navigate('/campaigns')} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
-            ← Volver a campañas
+            <ArrowLeft className="w-4 h-4 inline" /> Volver a campañas
           </button>
           <h1 className="text-2xl font-bold text-slate-900">{campaignDetail.name}</h1>
         </div>

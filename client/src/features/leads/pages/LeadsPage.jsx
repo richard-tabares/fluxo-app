@@ -7,6 +7,7 @@ import { LeadFilters } from '../components/LeadFilters';
 import { AddLeadModal } from '../components/AddLeadModal';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { Button } from '../../../shared/components/Button';
+import { Plus } from 'lucide-react';
 
 export function LeadsPage() {
   const [view, setView] = useState('table');
@@ -23,7 +24,7 @@ export function LeadsPage() {
         <h1 className="text-2xl font-bold text-slate-900">Leads</h1>
         <div className="flex gap-2">
           <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>
-            + Agregar Lead
+            <Plus className="w-4 h-4" /> Agregar Lead
           </Button>
           <Button
             variant={view === 'table' ? 'primary' : 'secondary'}

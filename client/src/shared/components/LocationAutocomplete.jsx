@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import api from '../services/api';
+import { X } from 'lucide-react';
 
 export function LocationAutocomplete({ value, onChange, placeholder = 'Ej: Remedios, Antioquia' }) {
   const [query, setQuery] = useState(value || '');
@@ -85,9 +86,7 @@ export function LocationAutocomplete({ value, onChange, placeholder = 'Ej: Remed
           onClick={() => onChange('')}
           className="ml-2 text-slate-400 hover:text-rose-500 flex-shrink-0 transition-colors"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X className="w-4 h-4" />
         </button>
       </div>
     );

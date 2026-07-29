@@ -5,6 +5,7 @@ import { formatDate } from '../../../shared/utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../shared/components/Button';
 import { ImportCampaignModal } from './ImportCampaignModal';
+import { Zap } from 'lucide-react';
 
 export function CampaignList({ campaigns, onRefresh }) {
   const navigate = useNavigate();
@@ -45,9 +46,7 @@ export function CampaignList({ campaigns, onRefresh }) {
         ))}
         {campaigns.length === 0 && (
           <div className="px-5 py-12 text-center">
-            <svg className="w-10 h-10 mx-auto mb-3 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+            <Zap className="w-10 h-10 mx-auto mb-3 text-slate-300" />
             <p className="text-sm text-slate-500">No hay campañas todavía</p>
             <Button size="sm" className="mt-3" onClick={() => navigate('/campaigns/new')}>
               Crear primera campaña

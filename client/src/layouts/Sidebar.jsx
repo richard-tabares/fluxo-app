@@ -1,13 +1,14 @@
 import { NavLink } from 'react-router-dom';
 import { useAuthStore } from '../shared/stores/authStore';
 import { WhatsAppStatusIndicator } from '../features/whatsapp-connection/components/WhatsAppStatusIndicator';
+import { LayoutDashboard, Zap, MessageCircle, Smartphone, Settings } from 'lucide-react';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-  { to: '/campaigns', label: 'Campañas', icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
-  { to: '/messages', label: 'Mensajes', icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z' },
-  { to: '/whatsapp', label: 'WhatsApp', icon: 'M3 10a7 7 0 017-7h4a7 7 0 017 7v4a7 7 0 01-7 7h-4a7 7 0 01-7-7v-4z M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2' },
-  { to: '/settings', label: 'Configuración', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z' },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/campaigns', label: 'Campañas', icon: Zap },
+  { to: '/messages', label: 'Mensajes', icon: MessageCircle },
+  { to: '/whatsapp', label: 'WhatsApp', icon: Smartphone },
+  { to: '/settings', label: 'Configuración', icon: Settings },
 ];
 
 export function Sidebar() {
@@ -34,9 +35,7 @@ export function Sidebar() {
               }`
             }
           >
-            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
-            </svg>
+            <item.icon className="w-5 h-5 shrink-0" />
             {item.label}
           </NavLink>
         ))}

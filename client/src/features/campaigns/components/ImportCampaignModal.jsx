@@ -5,6 +5,7 @@ import { Button } from '../../../shared/components/Button';
 import { useCampaignStore } from '../stores/campaignStore';
 import { generateTemplate } from '../services/campaignService';
 import { useUIStore } from '../../../shared/stores/uiStore';
+import { Upload, Sparkles } from 'lucide-react';
 
 export function ImportCampaignModal({ open, onClose }) {
   const navigate = useNavigate();
@@ -156,9 +157,7 @@ export function ImportCampaignModal({ open, onClose }) {
               <p className="text-sm text-indigo-600 font-medium">{file.name}</p>
             ) : (
               <div className="text-gray-500">
-                <svg className="w-8 h-8 mx-auto mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
+                <Upload className="w-8 h-8 mx-auto mb-1" />
                 <p className="text-sm">Haz clic para seleccionar el archivo</p>
                 <p className="text-xs text-gray-400 mt-1">JSON exportado de Apify</p>
               </div>
@@ -198,7 +197,7 @@ export function ImportCampaignModal({ open, onClose }) {
           <p className="text-xs text-gray-400 mt-1">Usa {'{{business_name}}'} y {'{{name}}'} para personalizar</p>
           <div className="flex items-center gap-2 mt-2">
             <Button type="button" size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading}>
-              {aiLoading ? 'Mejorando...' : '✨ Mejorar'}
+              {aiLoading ? 'Mejorando...' : <><Sparkles className="w-4 h-4" /> Mejorar</>}
             </Button>
             <select
               value={tone}

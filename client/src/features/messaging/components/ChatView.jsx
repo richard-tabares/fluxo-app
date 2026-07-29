@@ -3,6 +3,7 @@ import { Button } from '../../../shared/components/Button';
 import { MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
 import { generateAIMessage } from '../services/messageService';
 import { useUIStore } from '../../../shared/stores/uiStore';
+import { MessageCircle, Sparkles } from 'lucide-react';
 
 function formatTime(msg) {
   const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
@@ -85,9 +86,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-3">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <svg className="w-12 h-12 text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-            </svg>
+            <MessageCircle className="w-12 h-12 text-slate-300 mb-3" />
             <p className="text-sm text-slate-400">No hay mensajes aún. Envía el primero.</p>
           </div>
         )}
@@ -105,7 +104,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
                 <span>{formatTime(msg)}</span>
                 {msg.direction === 'outbound' && msg.status && (
                   <span className={`inline-flex items-center gap-0.5 ${MESSAGE_STATUS_LABELS[msg.status]?.color || ''}`}>
-                    <span className="text-[8px]">●</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-current inline-block" />
                     {MESSAGE_STATUS_LABELS[msg.status]?.label || msg.status}
                   </span>
                 )}
@@ -126,7 +125,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
         />
         <div className="flex items-center gap-2">
           <Button size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading || !prospectId} type="button">
-            {aiLoading ? 'Mejorando...' : '✨ Mejorar'}
+            {aiLoading ? 'Mejorando...' : <><Sparkles className="w-4 h-4" /> Mejorar</>}
           </Button>
           <select
             value={tone}

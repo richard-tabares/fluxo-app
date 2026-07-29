@@ -2,6 +2,7 @@ import { Button } from '../../../shared/components/Button';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import { useWhatsAppConnection } from '../hooks/useWhatsAppConnection';
+import { ArrowRight } from 'lucide-react';
 
 const STATUS_LABELS = {
   checking: { label: 'Verificando...', color: 'text-slate-500' },
@@ -37,7 +38,7 @@ export function WhatsAppConnectionPanel() {
 
       {connection.status === 'scan_qr' && (
         <p className="text-xs text-slate-400 mt-3 text-center">
-          Abre WhatsApp en tu teléfono → Menú → Dispositivos vinculados → Vincular
+          Abre WhatsApp en tu teléfono <ArrowRight className="w-4 h-4 inline" /> Menú <ArrowRight className="w-4 h-4 inline" /> Dispositivos vinculados <ArrowRight className="w-4 h-4 inline" /> Vincular
         </p>
       )}
 
