@@ -10,7 +10,8 @@ import { StatusBadge } from '../../../shared/components/StatusBadge';
 import { PROSPECT_STATUS_LABELS, SOURCE_LABELS, MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
 import { formatDate } from '../../../shared/utils/formatters';
 import { getConversation } from '../../../features/messaging/services/messageService';
-import { MessageCircle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { EditLeadModal } from '../components/EditLeadModal';
+import { MessageCircle, ArrowLeft, ArrowRight, Pencil } from 'lucide-react';
 
 function formatTime(msg) {
   const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
@@ -37,6 +38,7 @@ export function LeadDetailPage() {
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
@@ -215,10 +217,20 @@ export function LeadDetailPage() {
         <Button onClick={() => navigate(`/messages?prospect=${lead.id}`)}>
           Enviar mensaje
         </Button>
+        <Button variant="secondary" onClick={() => setShowEditModal(true)}>
+          <Pencil className="w-4 h-4" /> Editar
+        </Button>
         <Button variant="danger" onClick={() => setShowDeleteModal(true)}>
           Eliminar lead
         </Button>
       </div>
+
+      <EditLeadModal
+        open={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        lead={lead}
+        onUpdate={(updated) => setLead(updated)}
+      />
 
       <Modal open={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Eliminar lead">
         <p className="text-sm text-slate-600 mb-4">

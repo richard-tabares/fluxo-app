@@ -3,13 +3,15 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
-- [] opcion para editar lead dentro del lead
+- [] adicionar boton de crear lead manualmente, antes lo teniamos en laseccion leads, pero como la quitamos se fue este boton, ahora este boton debe estar en la seccion de campaña, para crear un lead manualmente
+- [] quitar la columna del score en la seccion de leads, ya que no estamos usando score para nada
 
 ## En progreso
-- [] al editar la campaña no carga pagina
+- [] opcion para editar lead dentro del lead
 
 ## Finalizado
 - [x] adicionar nombre de la campaña en la seccion de mensajes y asi poder identificar cada lead
+- [x] al editar la campaña no carga pagina
 - [x] modificar los mensajes de las campañas para que no incluyan el nombre del lead, solo el nombre del negocio
 - [x] el boton de eliminar campaña dentro de cada campaña tambien debe eliminar todos los leads asociados a la campaña, y debe aparecer un modal de confirmacion antes de eliminar la campaña
 - [x] verificar iconos de la aplicacion, que todo se usen con lucide-react, que no se utilice svg ni otras librerias de iconos, solo lucide-react
