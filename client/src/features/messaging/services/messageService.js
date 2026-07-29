@@ -5,6 +5,11 @@ export async function sendMessage(prospectId, content, aiGenerated = false) {
   return data;
 }
 
+export async function getLeadsWithMessages() {
+  const { data } = await api.get('/messages/leads');
+  return data;
+}
+
 export async function getConversation(prospectId) {
   const { data } = await api.get(`/messages/conversation/${prospectId}`);
   return data;

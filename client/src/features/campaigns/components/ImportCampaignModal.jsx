@@ -273,12 +273,12 @@ export function ImportCampaignModal({ open, onClose }) {
           </div>
         </div>
 
-        <div className="flex gap-3 pt-2">
-          <Button type="submit" disabled={saving || !parsedProspects}>
-            {saving ? 'Importando...' : <><Upload className="w-4 h-4" /> Importar</>}
-          </Button>
+        <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="secondary" onClick={handleClose}>
             <X className="w-4 h-4" /> Cancelar
+          </Button>
+          <Button type="submit" disabled={saving || !parsedProspects}>
+            {saving ? 'Importando...' : <><Upload className="w-4 h-4" /> Importar</>}
           </Button>
         </div>
       </form>

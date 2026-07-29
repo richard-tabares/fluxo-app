@@ -174,12 +174,12 @@ export function AddLeadModal({ open, onClose, onCreated, defaultCampaignId }) {
           <p className="text-xs text-slate-400 mt-1">Separadas por coma</p>
         </div>
 
-        <div className="flex gap-3 pt-2">
-          <Button type="submit" disabled={saving}>
-            {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> Guardar Lead</>}
-          </Button>
+        <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="secondary" onClick={onClose}>
             <X className="w-4 h-4" /> Cancelar
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> Guardar Lead</>}
           </Button>
         </div>
       </form>

@@ -55,6 +55,15 @@ export class MessageController {
     }
   }
 
+  async getLeadsWithMessages(req, res, next) {
+    try {
+      const leads = await messageRepo.getProspectsWithMessages();
+      res.json(leads);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async getMessages(req, res, next) {
     try {
       const { prospect_id, campaign_id, status } = req.query;

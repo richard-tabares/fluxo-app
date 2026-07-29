@@ -141,3 +141,4 @@ supabase db query --workdir . "SELECT ..."
 - `style(client)`: eliminar columna Score de LeadTable — no se usa el campo score en el flujo actual
 - `feat(client)`: adicionar iconos lucide-react a todos los botones (22 componentes) — LoginForm, RegisterForm, CampaignForm, CampaignList, ImportCampaignModal, CampaignDetailPage, CampaignEditPage, AddLeadModal, EditLeadModal, LeadTable, LeadDetailPage, LeadsPage, AIMessageModal, ChatView, SettingsPage, WhatsAppConnectionPanel, WhatsAppStatusIndicator; `gap-1.5` en `Button` base para separación icono-texto
 - `style(client)`: contenedor consistente al ancho del navegador — `max-w-7xl mx-auto` en MainLayout; eliminar `max-w-*` dispares de CampaignDetailPage, LeadDetailPage, SettingsPage, WhatsAppConnectionPage
+- `feat(client)`: mostrar nombre del negocio en lugar del nombre personal en sección de mensajes — sidebar de ConversationPage muestra `business_name`, ChatView header recibe `business_name` como `prospectName`

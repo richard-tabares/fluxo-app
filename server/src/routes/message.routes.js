@@ -24,5 +24,6 @@ router.post('/send-bulk', validate({
 
 router.get('/', controller.getMessages.bind(controller));
 router.get('/conversation/:prospectId', controller.getConversation.bind(controller));
+router.get('/leads', controller.getLeadsWithMessages.bind(controller));
 
 export default router;

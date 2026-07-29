@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChatView } from '../components/ChatView';
 import { useConversation } from '../hooks/useConversation';
-import { getLeads } from '../../leads/services/leadService';
 import { LoadingSpinner } from '../../../shared/components/LoadingSpinner';
 import { MessageCircle } from 'lucide-react';
+import { getLeadsWithMessages } from '../services/messageService';
 
 export function ConversationPage() {
   const navigate = useNavigate();
@@ -14,7 +14,7 @@ export function ConversationPage() {
   const [leads, setLeads] = useState([]);
 
   useEffect(() => {
-    getLeads().then(res => setLeads(res.data)).catch(console.error);
+    getLeadsWithMessages().then(setLeads).catch(console.error);
   }, []);
 
   const prospect = leads.find(l => l.id === prospectId);

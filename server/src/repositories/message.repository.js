@@ -58,6 +58,26 @@ export class MessageRepository {
     return data;
   }
 
+  async getProspectsWithMessages() {
+    const { data: msgProspectIds, error: msgError } = await supabaseAdmin
+      .from('messages')
+      .select('prospect_id');
+
+    if (msgError) throw msgError;
+
+    const uniqueIds = [...new Set(msgProspectIds.map(m => m.prospect_id))];
+    if (uniqueIds.length === 0) return [];
+
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .select('*, campaigns(name)')
+      .in('id', uniqueIds)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return data;
+  }
+
   async countByCampaignSince(campaignId, since) {
     const { count, error } = await supabaseAdmin
       .from('messages')
