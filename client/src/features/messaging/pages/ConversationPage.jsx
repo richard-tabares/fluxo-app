@@ -42,6 +42,11 @@ export function ConversationPage() {
               >
                 <p className="font-medium truncate">{lead.name || 'Sin nombre'}</p>
                 <p className="text-xs text-slate-400 truncate mt-0.5">{lead.business_name || lead.phone}</p>
+                {lead.campaigns?.name && (
+                  <span className="text-[10px] text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded-full mt-1 inline-block">
+                    {lead.campaigns.name}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -58,6 +63,7 @@ export function ConversationPage() {
                   onSend={send}
                   prospectName={prospect?.name}
                   prospectId={prospectId}
+                  prospectCampaignName={prospect?.campaigns?.name}
                 />
               )}
             </div>

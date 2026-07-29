@@ -6,7 +6,7 @@ export class ProspectRepository {
     const limit = parseInt(filters.limit, 10) || 50;
     const offset = (page - 1) * limit;
 
-    let query = supabaseAdmin.from('prospects').select('*', { count: 'exact' });
+    let query = supabaseAdmin.from('prospects').select('*, campaigns(name)', { count: 'exact' });
     if (filters.campaign_id) query = query.eq('campaign_id', filters.campaign_id);
     if (filters.status) query = query.eq('status', filters.status);
     if (filters.source) query = query.eq('source', filters.source);

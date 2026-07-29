@@ -19,7 +19,7 @@ function formatTime(msg) {
   return `${date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} ${time}`;
 }
 
-export const ChatView = memo(function ChatView({ messages, onSend, prospectName, prospectId }) {
+export const ChatView = memo(function ChatView({ messages, onSend, prospectName, prospectId, prospectCampaignName }) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [tone, setTone] = useState('professional');
@@ -77,9 +77,14 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
   return (
     <div className="flex flex-col h-[600px] bg-white rounded-xl shadow-sm border border-slate-200">
       {prospectName && (
-        <div className="px-5 py-3.5 border-b border-slate-200 font-medium text-slate-900 bg-slate-50/50 rounded-t-xl flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          {prospectName}
+        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 rounded-t-xl flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <div className="min-w-0">
+            <p className="font-medium text-slate-900 truncate">{prospectName}</p>
+            {prospectCampaignName && (
+              <p className="text-xs text-slate-400 truncate">{prospectCampaignName}</p>
+            )}
+          </div>
         </div>
       )}
 

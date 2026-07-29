@@ -10,26 +10,21 @@ import { X, Sparkles, Plus } from 'lucide-react';
 export function CampaignForm({ initial, onSave }) {
   const navigate = useNavigate();
   const storeCreate = useCampaignStore((s) => s.create);
-  const [form, setForm] = useState(initial || {
+  const defaults = {
     name: '',
-    search_config: {
-      searchStrings: [''],
-      maxResults: 50,
-      location: '',
-    },
     message_template: '',
-    schedule_config: {
-      frequency: 'daily',
-      timeWindow: { start: '09:00', end: '18:00' },
-      days: ['mon', 'tue', 'wed', 'thu', 'fri'],
-    },
-    message_config: {
-      dailyLimit: 100,
-      delayMinMinutes: 3,
-      delayMaxMinutes: 6,
-      delayBetweenSameLead: 60,
-      aiAutoStatusChange: true,
-    },
+    ai_enabled: true,
+    search_config: { searchStrings: [''], maxResults: 50, location: '' },
+    schedule_config: { frequency: 'daily', timeWindow: { start: '09:00', end: '18:00' }, days: ['mon', 'tue', 'wed', 'thu', 'fri'] },
+    message_config: { dailyLimit: 100, delayMinMinutes: 3, delayMaxMinutes: 6, delayBetweenSameLead: 60, aiAutoStatusChange: true },
+  };
+
+  const [form, setForm] = useState({
+    ...defaults,
+    ...initial,
+    search_config: { ...defaults.search_config, ...(initial?.search_config || {}) },
+    schedule_config: { ...defaults.schedule_config, ...(initial?.schedule_config || {}) },
+    message_config: { ...defaults.message_config, ...(initial?.message_config || {}) },
   });
   const [saving, setSaving] = useState(false);
   const [tone, setTone] = useState('professional');
