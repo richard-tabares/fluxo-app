@@ -38,7 +38,7 @@ export function CampaignList({ campaigns, onRefresh }) {
               </p>
             </div>
             <div className="flex items-center gap-3 ml-4 shrink-0">
-              <span className="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{c._count?.prospects || 0} leads</span>
+              <span className="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{c.prospectStats?.total || 0} leads</span>
               <StatusBadge status={c.status} labels={CAMPAIGN_STATUS_LABELS} />
             </div>
           </div>

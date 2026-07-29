@@ -30,6 +30,7 @@ router.post('/import', validate({
   },
 }), controller.importJson.bind(controller));
 
+router.delete('/:id/prospects', controller.deleteProspects.bind(controller));
 router.post('/:id/send-messages', controller.sendMessages.bind(controller));
 
 export default router;

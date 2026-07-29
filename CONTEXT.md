@@ -7,6 +7,9 @@
 - **Database**: Supabase local (CLI), project `prospectai`, port 54421
 - **WhatsApp**: Baileys (self-hosted) — única integración. Cloud API eliminado completamente.
 
+## diseño
+- utiliza siempre para los icono la libreria lucide-react, para los iconos de los botones y demas elementos de la aplicacion, no se deben usar iconos de otras librerias, solo lucide-react
+
 ## Dev commands
 
 ```sh
@@ -69,8 +72,19 @@ supabase db query --workdir . "SELECT ..."
 
 ## Últimos cambios
 
-- `feat(server)`: mensajes únicos por prospecto con IA en envío de campañas — `campaign.worker.js` usa `OpenAIIntegration.generateMessage()` con fallback a template si falla; controlado por `campaign.ai_enabled`
-- `feat(client)`: integración de IA directa en ChatView — textarea + botón "Mejorar" + selector de tono; reemplaza `AIMessageModal` eliminado; flag `ai_generated` al enviar
+- `style(client)`: rediseño visual completo — paleta `indigo`→`violet`, `gray`→`slate`; sidebar oscuro (slate-900) con logo gradient, avatar inicial, nav items mejorados; auth layout con fondo dark gradient + glass card + logo marca; tipografía Inter desde Google Fonts
+- `style(client)`: componentes refinados — botones con `active:scale-[0.97]` y shadow; modal con `backdrop-blur-sm` y animación fade-in; `StatusBadge` con dot indicator y colores semánticos (slate/blue/amber/emerald/rose); `Toasts` con iconos SVG por tipo; `LoadingSpinner` con `border-t-violet-600`
+- `style(client)`: Dashboard — `StatsCards` con iconos SVG + gradientes por tarjeta + hover shadow; `RecentCampaigns` con contador total y hover transition
+- `style(client)`: Leads — `LeadTable` con empty state ilustrado (icono), header tracking-wider, paginación bg-slate-50; `LeadFilters` con icono search dentro del input; `LeadKanban` con score bar progreso, column headers con dot + contador pill, hover shadow/border
+- `style(client)`: Chat — `ChatView` burbujas outbound con gradient `from-violet-600 to-violet-700`, empty state con icono, input rounded-xl, header con dot verde; `ConversationPage` prospect list con active border, empty state con icono
+- `style(client)`: Campaigns — `CampaignForm` secciones agrupadas en cards con bullet violet + rounded-xl inputs; `CampaignDetail` cards con bullets violet, template con bg-slate-50; `CampaignList` empty state ilustrado, lead count pill
+- `style(client)`: LeadDetail — tags como pills con bg-slate-100; burbujas gradient en conversación reciente; icono empty state
+- `style(client)`: Settings/ConfigForms/WhatsApp — inputs rounded-xl, bullets violet en headers, botones consistentes
+- `feat(server+client)`: importar campaña desde JSON — `POST /api/campaigns/import` en `campaign.controller.importJson`; `ImportService.importFromGoogleMaps()` en `import.service.js`; `ImportCampaignModal` con validación de archivo, previsualización y carga; `campaignStore.importFromJson`; `SOURCE_LABELS.apify_import`
+- `feat(client)`: SettingsPage reemplaza `alert()` por `addToast` de zustand
+- `feat(client)`: CampaignEditPage agrega botón "← Volver"
+- `chore(server)`: aumentar límite `express.json({ limit: '10mb' })` para importaciones
+- `chore(client)`: eliminar `App.css` (código muerto), renombrar `TAKS.md` → `TASKS.md`
 - `feat(client+server)`: autocompletado de ubicaciones vía Nominatim OSM — nuevo componente `LocationAutocomplete` con input + sugerencias + pill con X; endpoint `GET /api/places/search` que consulta Nominatim con filtro Colombia; integrado en CampaignForm reemplazando input text
 - `feat(client+server)`: mejora de template mensaje con IA — botón "Mejorar" + selector de tono en CampaignForm; endpoint `POST /api/ai/generate-template` en `ai.controller.js`/`openai.client.js`; función `generateTemplate` en campaignService
 - `feat(client)`: modal de confirmación en "Enviar mensajes a prospectos" en CampaignDetailPage; historial de mensajes recientes y botón eliminar con modal en LeadDetailPage
@@ -108,3 +122,11 @@ supabase db query --workdir . "SELECT ..."
 - `feat(server)`: endpoint `POST /prospects` para crear lead manualmente; fuente `manual` en `SOURCE_LABELS`
 - `fix(client)`: reemplazar `window.location.reload/href` por optimistic updates + toast + `useNavigate`; arreglar Toast (era object, ahora componente funcional)
 - `chore`: instalar `zustand`; eliminar `recharts` (client) y `qrcode` (server) como dependencias muertas
+- `feat(server)`: agregar `getStatsByCampaign`/`getStatsByCampaigns` en `prospect.repository.js` para stats de prospects por campaña; `findAll` y `findById` en `campaign.controller.js` adjuntan `prospectStats` ({total, byStatus}) a cada campaña
+- `feat(client)`: crear `CampaignStatsCards` (6 cards: Total/Nuevos/Contactados/Respondieron/Calificados/Perdidos) con gradientes + iconos
+- `feat(client)`: `CampaignListPage` muestra stats agregados de todas las campañas; `CampaignList` usa `prospectStats.total` real (reemplaza `_count?.prospects` roto)
+- `feat(client)`: `CampaignDetailPage` agrega `CampaignStatsCards` + tabs Información/Leads con `LeadTable` filtrada por `campaign_id`; botón eliminar todos los leads con modal confirmación
+- `refactor(client)`: eliminar ruta `/leads` y `LeadsPage` de App.jsx; eliminar item Leads del Sidebar; mantener `/leads/:id` (LeadDetailPage) para detalle individual
+- `fix(client)`: navegación LeadDetailPage — "← Volver" redirige a `/campaigns/:id` con tab Leads activo via `location.state`; delete redirige a `/campaigns`
+- `feat(client)`: columna "Sitio Web" en LeadTable con link "Link" que abre en nueva pestaña
+- `fix(server)`: corregir métodos stats fuera de clase en `prospect.repository.js` (estaban después del cierre de clase)

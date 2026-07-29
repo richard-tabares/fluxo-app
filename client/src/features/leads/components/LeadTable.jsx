@@ -19,6 +19,7 @@ export function LeadTable({ leads, total, loadingMore, hasMore, onLoadMore }) {
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Fuente</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Estado</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Score</th>
+              <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Sitio Web</th>
               <th className="text-left px-5 py-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Fecha</th>
             </tr>
           </thead>
@@ -37,6 +38,21 @@ export function LeadTable({ leads, total, loadingMore, hasMore, onLoadMore }) {
                   <StatusBadge status={lead.status} labels={PROSPECT_STATUS_LABELS} />
                 </td>
                 <td className="px-5 py-3.5 text-sm text-slate-600">{lead.score || 0}</td>
+                <td className="px-5 py-3.5 text-sm">
+                  {lead.website ? (
+                    <a
+                      href={lead.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-violet-600 hover:text-violet-700 font-medium"
+                    >
+                      Link
+                    </a>
+                  ) : (
+                    <span className="text-slate-400">—</span>
+                  )}
+                </td>
                 <td className="px-5 py-3.5 text-sm text-slate-500">{formatDate(lead.created_at)}</td>
               </tr>
             ))}

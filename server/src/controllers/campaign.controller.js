@@ -15,7 +15,13 @@ export class CampaignController {
     try {
       const { status } = req.query;
       const campaigns = await campaignService.findAll({ status });
-      res.json(campaigns);
+      const campaignIds = campaigns.map((c) => c.id);
+      const statsMap = await prospectRepo.getStatsByCampaigns(campaignIds);
+      const campaignsWithStats = campaigns.map((c) => ({
+        ...c,
+        prospectStats: statsMap[c.id] || { total: 0, byStatus: { new: 0, contacted: 0, responded: 0, qualified: 0, lost: 0 } },
+      }));
+      res.json(campaignsWithStats);
     } catch (error) {
       next(error);
     }
@@ -24,7 +30,8 @@ export class CampaignController {
   async findById(req, res, next) {
     try {
       const campaign = await campaignService.findById(req.params.id);
-      res.json(campaign);
+      const prospectStats = await prospectRepo.getStatsByCampaign(req.params.id);
+      res.json({ ...campaign, prospectStats });
     } catch (error) {
       next(error);
     }
@@ -89,6 +96,16 @@ export class CampaignController {
         campaign: updatedCampaign,
         importedCount: result.count,
       });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteProspects(req, res, next) {
+    try {
+      const campaign = await campaignService.findById(req.params.id);
+      const deleted = await prospectRepo.deleteByCampaign(req.params.id);
+      res.json({ deleted: deleted.length, message: `${deleted.length} prospectos eliminados` });
     } catch (error) {
       next(error);
     }

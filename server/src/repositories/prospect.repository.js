@@ -107,4 +107,46 @@ export class ProspectRepository {
     if (error) throw error;
     return data?.length > 0;
   }
+
+  async deleteByCampaign(campaignId) {
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .delete()
+      .eq('campaign_id', campaignId)
+      .select();
+    if (error) throw error;
+    return data;
+  }
+
+  async getStatsByCampaign(campaignId) {
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .select('status')
+      .eq('campaign_id', campaignId);
+    if (error) throw error;
+    const byStatus = { new: 0, contacted: 0, responded: 0, qualified: 0, lost: 0 };
+    data.forEach((p) => { if (byStatus[p.status] !== undefined) byStatus[p.status]++; });
+    return { total: data.length, byStatus };
+  }
+
+  async getStatsByCampaigns(campaignIds) {
+    if (campaignIds.length === 0) return {};
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .select('campaign_id, status')
+      .in('campaign_id', campaignIds);
+    if (error) throw error;
+    const empty = { total: 0, byStatus: { new: 0, contacted: 0, responded: 0, qualified: 0, lost: 0 } };
+    const statsMap = {};
+    campaignIds.forEach((id) => { statsMap[id] = { ...empty, byStatus: { ...empty.byStatus } }; });
+    data.forEach((p) => {
+      if (statsMap[p.campaign_id]) {
+        statsMap[p.campaign_id].total++;
+        if (statsMap[p.campaign_id].byStatus[p.status] !== undefined) {
+          statsMap[p.campaign_id].byStatus[p.status]++;
+        }
+      }
+    });
+    return statsMap;
+  }
 }

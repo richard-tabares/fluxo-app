@@ -13,7 +13,6 @@ const CampaignListPage = lazy(() => import('./features/campaigns/pages/CampaignL
 const CampaignCreatePage = lazy(() => import('./features/campaigns/pages/CampaignCreatePage').then(m => ({ default: m.CampaignCreatePage })));
 const CampaignDetailPage = lazy(() => import('./features/campaigns/pages/CampaignDetailPage').then(m => ({ default: m.CampaignDetailPage })));
 const CampaignEditPage = lazy(() => import('./features/campaigns/pages/CampaignEditPage').then(m => ({ default: m.CampaignEditPage })));
-const LeadsPage = lazy(() => import('./features/leads/pages/LeadsPage').then(m => ({ default: m.LeadsPage })));
 const LeadDetailPage = lazy(() => import('./features/leads/pages/LeadDetailPage').then(m => ({ default: m.LeadDetailPage })));
 const ConversationPage = lazy(() => import('./features/messaging/pages/ConversationPage').then(m => ({ default: m.ConversationPage })));
 const SettingsPage = lazy(() => import('./features/settings/pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
@@ -39,7 +38,6 @@ function App() {
             <Route path="/campaigns/new" element={<CampaignCreatePage />} />
             <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
             <Route path="/campaigns/:id/edit" element={<CampaignEditPage />} />
-            <Route path="/leads" element={<LeadsPage />} />
             <Route path="/leads/:id" element={<LeadDetailPage />} />
             <Route path="/messages" element={<ConversationPage />} />
             <Route path="/whatsapp" element={<WhatsAppConnectionPage />} />

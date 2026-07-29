@@ -63,7 +63,7 @@ export function LeadDetailPage() {
     try {
       await deleteLead(id);
       addToast('Lead eliminado', 'success');
-      navigate('/leads');
+      navigate('/campaigns');
     } catch (err) {
       addToast('Error al eliminar: ' + err.message, 'error');
     } finally {
@@ -80,8 +80,14 @@ export function LeadDetailPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <button onClick={() => navigate('/leads')} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
-          ← Volver a leads
+        <button onClick={() => {
+          if (lead.campaign_id) {
+            navigate('/campaigns/' + lead.campaign_id, { state: { activeTab: 'leads' } });
+          } else {
+            navigate(-1);
+          }
+        }} className="text-sm text-slate-500 hover:text-slate-700 mb-1 transition-colors">
+          ← Volver
         </button>
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900">{lead.name || 'Sin nombre'}</h1>

@@ -48,3 +48,8 @@ export async function generateTemplate(instructions, tone) {
   const { data } = await api.post('/ai/generate-template', { instructions, tone });
   return data;
 }
+
+export async function deleteCampaignLeads(id) {
+  const { data } = await api.delete(`/campaigns/${id}/prospects`);
+  return data;
+}

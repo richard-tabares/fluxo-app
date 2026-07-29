@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import {
   getCampaigns, getCampaign, createCampaign, updateCampaign,
   deleteCampaign, updateCampaignStatus, runScraping, sendCampaignMessages,
-  importCampaign,
+  importCampaign, deleteCampaignLeads,
 } from '../services/campaignService';
 
 export const useCampaignStore = create((set, get) => ({
@@ -103,6 +103,23 @@ export const useCampaignStore = create((set, get) => ({
       campaigns: [result.campaign, ...s.campaigns],
       campaignsById: { ...s.campaignsById, [result.campaign.id]: result.campaign },
     }));
+    return result;
+  },
+
+  removeLeads: async (id) => {
+    const result = await deleteCampaignLeads(id);
+    set((s) => {
+      const campaign = s.campaignsById[id];
+      if (campaign) {
+        const updated = { ...campaign, _count: { ...campaign._count, prospects: 0 } };
+        return {
+          campaignsById: { ...s.campaignsById, [id]: updated },
+          campaignDetail: s.campaignDetail?.id === id ? updated : s.campaignDetail,
+          campaigns: s.campaigns.map((c) => (c.id === id ? updated : c)),
+        };
+      }
+      return {};
+    });
     return result;
   },
 }));
