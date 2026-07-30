@@ -20,7 +20,7 @@ export function ConversationPage() {
   const prospect = leads.find(l => l.id === prospectId);
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="-mx-6 lg:-mx-8 h-full flex flex-col">
       <div className="flex-1 flex min-h-0">
         <div className="w-80 shrink-0 bg-white border-r border-slate-200 flex flex-col">
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">

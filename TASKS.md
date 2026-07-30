@@ -4,6 +4,7 @@
 
 ## Por hacer
 - [] adicionar campos de busqueda en la seccion de mensajes
+- [] debajo del campos de busque adiciones pildoras para filtrar por campañas
 - [] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
 - [] incluir google searh console
 - [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:

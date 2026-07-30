@@ -168,7 +168,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, onDelete, pro
                 }`}
               >
               {onDelete && (
-                <div className="absolute top-1 right-1 z-10 hidden group-hover:block">
+                <div className="absolute top-1 right-1 z-10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150">
                   <button
                     type="button"
                     onClick={() => setMenuMessageId(menuMessageId === msg.id ? null : msg.id)}
