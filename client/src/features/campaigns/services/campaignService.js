@@ -53,3 +53,17 @@ export async function deleteCampaignLeads(id) {
   const { data } = await api.delete(`/campaigns/${id}/prospects`);
   return data;
 }
+
+export async function uploadCampaignImage(id, file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  const { data } = await api.post(`/campaigns/${id}/upload-image`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+}
+
+export async function deleteCampaignImage(id, index) {
+  const { data } = await api.delete(`/campaigns/${id}/images/${index}`);
+  return data;
+}

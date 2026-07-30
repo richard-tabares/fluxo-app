@@ -116,10 +116,10 @@ class WhatsAppSessionService {
     });
   }
 
-  async sendMessage(to, text, sessionId = 'default') {
+  async sendMessage(to, text, sessionId = 'default', images = []) {
     const client = this.activeConnections.get(sessionId);
     if (!client) throw new Error('WhatsApp no conectado');
-    return client.sendMessage(to, text);
+    return client.sendMessage(to, text, images);
   }
 
   async disconnect(sessionId = 'default') {

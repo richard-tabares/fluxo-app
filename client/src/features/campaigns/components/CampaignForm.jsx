@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../shared/components/Button';
 import { LocationAutocomplete } from '../../../shared/components/LocationAutocomplete';
 import { useCampaignStore } from '../stores/campaignStore';
-import { generateTemplate } from '../services/campaignService';
+import { generateTemplate, uploadCampaignImage, deleteCampaignImage } from '../services/campaignService';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { X, Sparkles, Plus, Save } from 'lucide-react';
+import { X, Sparkles, Plus, Save, Image as ImageIcon, Trash2 } from 'lucide-react';
 
 export function CampaignForm({ initial, onSave }) {
   const navigate = useNavigate();
@@ -13,6 +13,7 @@ export function CampaignForm({ initial, onSave }) {
   const defaults = {
     name: '',
     message_template: '',
+    images: [],
     ai_enabled: true,
     search_config: { searchStrings: [''], maxResults: 50, location: '' },
     schedule_config: { frequency: 'daily', timeWindow: { start: '09:00', end: '18:00' }, days: ['mon', 'tue', 'wed', 'thu', 'fri'] },
@@ -25,10 +26,12 @@ export function CampaignForm({ initial, onSave }) {
     search_config: { ...defaults.search_config, ...(initial?.search_config || {}) },
     schedule_config: { ...defaults.schedule_config, ...(initial?.schedule_config || {}) },
     message_config: { ...defaults.message_config, ...(initial?.message_config || {}) },
+    images: initial?.images || [],
   });
   const [saving, setSaving] = useState(false);
   const [tone, setTone] = useState('professional');
   const [aiLoading, setAiLoading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const addToast = useUIStore((s) => s.addToast);
 
   function updateField(key, value) {
@@ -82,6 +85,48 @@ export function CampaignForm({ initial, onSave }) {
       addToast('Error: ' + (err.response?.data?.error || err.message), 'error');
     } finally {
       setAiLoading(false);
+    }
+  }
+
+  async function handleUploadImage(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      addToast('Solo se permiten imágenes', 'error');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      addToast('La imagen no puede superar los 10MB', 'error');
+      return;
+    }
+
+    if (!initial?.id) {
+      addToast('Guarda la campaña primero para poder subir imágenes', 'warning');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const data = await uploadCampaignImage(initial.id, file);
+      updateField('images', data.images);
+      addToast('Imagen subida correctamente', 'success');
+    } catch (err) {
+      addToast('Error al subir imagen: ' + (err.response?.data?.error || err.message), 'error');
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
+  async function handleDeleteImage(index) {
+    if (!initial?.id) {
+      return;
+    }
+    try {
+      const data = await deleteCampaignImage(initial.id, index);
+      updateField('images', data.images);
+      addToast('Imagen eliminada', 'success');
+    } catch (err) {
+      addToast('Error al eliminar imagen: ' + (err.response?.data?.error || err.message), 'error');
     }
   }
 
@@ -209,6 +254,53 @@ export function CampaignForm({ initial, onSave }) {
             </select>
           </div>
         </div>
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
+          Imágenes para la campaña
+        </h3>
+        <p className="text-xs text-slate-400">Las imágenes se enviarán antes del mensaje. Si hay más de una, se envían todas seguidas y luego el texto.</p>
+        {!initial?.id ? (
+          <p className="text-sm text-slate-400 italic">Guarda la campaña primero para agregar imágenes.</p>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            {form.images.map((img, i) => (
+              <div key={i} className="relative group">
+                <img
+                  src={img.url}
+                  alt={img.name}
+                  className="w-24 h-24 object-cover rounded-lg border border-slate-200"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDeleteImage(i)}
+                  className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+            <label className="w-24 h-24 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-violet-400 transition-colors bg-slate-50">
+              {uploadingImage ? (
+                <span className="text-xs text-slate-400">Subiendo...</span>
+              ) : (
+                <>
+                  <ImageIcon className="w-6 h-6 text-slate-400" />
+                  <span className="text-xs text-slate-400 mt-1">Subir</span>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleUploadImage}
+                className="hidden"
+                disabled={uploadingImage}
+              />
+            </label>
+          </div>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">

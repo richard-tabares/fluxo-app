@@ -16,8 +16,15 @@ const connection = new Ioredis(process.env.REDIS_URL || 'redis://localhost:6379'
 const messageRepo = new MessageRepository();
 const prospectRepo = new ProspectRepository();
 
+async function fetchImageBuffer(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Error fetching image: ${response.statusText}`);
+  const arrayBuffer = await response.arrayBuffer();
+  return Buffer.from(arrayBuffer);
+}
+
 const worker = new Worker('message-queue', async (job) => {
-  const { prospectId, content } = job.data;
+  const { prospectId, content, images = [] } = job.data;
 
   try {
     const prospect = await prospectRepo.findById(prospectId);
@@ -45,7 +52,12 @@ const worker = new Worker('message-queue', async (job) => {
       ai_generated: true,
     });
 
-    const result = await whatsappSessionService.sendMessage(prospect.phone, content, sessionId);
+    let imageBuffers = [];
+    if (images.length > 0) {
+      imageBuffers = await Promise.all(images.map(img => fetchImageBuffer(img.url)));
+    }
+
+    const result = await whatsappSessionService.sendMessage(prospect.phone, content, sessionId, imageBuffers);
     const waMessageId = result?.waMessageId || result?.key?.id;
 
     await messageRepo.updateStatus(message.id, MESSAGE_STATUS.SENT, waMessageId);

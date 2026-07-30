@@ -4,21 +4,22 @@
 
 ## Por hacer
 - [] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
-- [] inclior google searh console
+- [] incluior google searh console
 - [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
    - [] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
    - [] tambien adicionamos una validacion para que no se cargue un leads que ya exista
 - [] cuando entro a editar la campaña y doy en cancelar o volver me esta llevando a lista de campañas, debe llevarme a la pagina de la campaña en la que estaba
-- [] agregar imagen al mensaje de IA generado, para que se vea mas atractivo y no solo texto
-   - [] debe dar la opcion para cargar la imagen, esta se debe guardar en supabase y luego se debe mostrar en el mensaje generado por IA
-   - [] implementar un boton para eliminar la imagen del mensaje generado por IA
-   - [] esto solo es para el mensaje desde campaña, no para el mensaje de lead, ya que este mensaje es solo texto por ahora
 - [] en la seccion de mensajes implementar que se pueda enviar imagenes
 
 ## En progreso
 
 ## Finalizado
 - [x] modificar mensaje generado por IA para que sea mas largo y mas completo, que tenga mas informacion
+   - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
+- [x] agregar imagen al mensaje de IA generado, para que se vea mas atractivo y no solo texto
+   - [x] debe dar la opcion para cargar la imagen, esta se debe guardar en supabase y luego se debe mostrar en el mensaje generado por IA — múltiples imágenes, galería con upload/delete, Supabase Storage
+   - [x] implementar un boton para eliminar la imagen del mensaje generado por IA — icono Trash2 en cada thumbnail
+   - [x] esto solo es para el mensaje desde campaña, no para el mensaje de lead — integrado en CampaignWorker → MessageWorker → Baileys
    - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
 - [x] verificar conexion a whatsapp, no esta arrogando qr para vincular whatsapp — fixed: .catch() roto, reorden loggedOut, deteccion 405, rotación browser, endpoint/boton reset
 - [x] los boton de las modales deben ir a la derecha, siempre el boton de accion importante debe ir a la derecha, y el boton de cancelar a la izquierda

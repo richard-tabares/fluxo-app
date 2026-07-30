@@ -1,5 +1,6 @@
 import { CampaignService } from '../services/campaign.service.js';
 import { ImportService } from '../services/import.service.js';
+import { StorageService } from '../services/storage.service.js';
 import { addCampaignJob } from '../queues/index.js';
 import { whatsappSessionService } from '../services/whatsapp.session.service.js';
 import { ProspectRepository } from '../repositories/prospect.repository.js';
@@ -7,6 +8,7 @@ import { MessageRepository } from '../repositories/message.repository.js';
 
 const campaignService = new CampaignService();
 const importService = new ImportService();
+const storageService = new StorageService();
 const prospectRepo = new ProspectRepository();
 const messageRepo = new MessageRepository();
 
@@ -106,6 +108,44 @@ export class CampaignController {
       const campaign = await campaignService.findById(req.params.id);
       const deleted = await prospectRepo.deleteByCampaign(req.params.id);
       res.json({ deleted: deleted.length, message: `${deleted.length} prospectos eliminados` });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async uploadImage(req, res, next) {
+    try {
+      if (!req.file) return res.status(400).json({ error: 'No se envió ninguna imagen' });
+
+      const campaign = await campaignService.findById(req.params.id);
+      const image = await storageService.uploadImage(req.file);
+
+      const images = [...(campaign.images || []), image];
+      await campaignService.update(req.params.id, { images });
+
+      res.json({ images });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteImage(req, res, next) {
+    try {
+      const index = parseInt(req.params.index);
+      const campaign = await campaignService.findById(req.params.id);
+      const images = campaign.images || [];
+
+      if (index < 0 || index >= images.length) {
+        return res.status(400).json({ error: 'Índice de imagen inválido' });
+      }
+
+      const removed = images[index];
+      await storageService.deleteImage(removed.url);
+
+      images.splice(index, 1);
+      await campaignService.update(req.params.id, { images });
+
+      res.json({ images });
     } catch (error) {
       next(error);
     }

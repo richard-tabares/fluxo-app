@@ -210,16 +210,28 @@ export class WhatsAppBaileys {
     return { qrRequired: true };
   }
 
-  async sendMessage(to, text) {
+  async sendMessage(to, text, images = []) {
     if (!this.sock || !this.connected) {
       throw new Error('WhatsApp no conectado. Escanea el QR primero.');
     }
 
     const jid = to.includes('@s.whatsapp.net') ? to : `${to.replace(/[^0-9]/g, '')}@s.whatsapp.net`;
-    const result = await this.sock.sendMessage(jid, { text });
+    let lastResult;
+
+    if (images.length > 1) {
+      for (const buffer of images) {
+        lastResult = await this.sock.sendMessage(jid, { image: buffer });
+      }
+      lastResult = await this.sock.sendMessage(jid, { text });
+    } else if (images.length === 1) {
+      lastResult = await this.sock.sendMessage(jid, { image: images[0], caption: text });
+    } else {
+      lastResult = await this.sock.sendMessage(jid, { text });
+    }
+
     return {
-      waMessageId: result?.key?.id,
-      waJid: result?.key?.remoteJid || jid,
+      waMessageId: lastResult?.key?.id,
+      waJid: lastResult?.key?.remoteJid || jid,
       status: 'sent',
     };
   }

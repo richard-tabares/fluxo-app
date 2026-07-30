@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { CampaignController } from '../controllers/campaign.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -6,6 +7,7 @@ import { CAMPAIGN_STATUS } from '../types/campaignStatus.js';
 
 const router = Router();
 const controller = new CampaignController();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
 router.use(authenticate);
 
@@ -32,5 +34,8 @@ router.post('/import', validate({
 
 router.delete('/:id/prospects', controller.deleteProspects.bind(controller));
 router.post('/:id/send-messages', controller.sendMessages.bind(controller));
+
+router.post('/:id/upload-image', upload.single('image'), controller.uploadImage.bind(controller));
+router.delete('/:id/images/:index', controller.deleteImage.bind(controller));
 
 export default router;

@@ -86,7 +86,11 @@ const worker = new Worker('campaign-queue', async (job) => {
         content = renderTemplate(template, prospect);
       }
 
-      await addMessageJob({ prospectId: prospect.id, content });
+      await addMessageJob({
+        prospectId: prospect.id,
+        content,
+        images: campaign.images || [],
+      });
       sent++;
 
       console.log(`[CampaignWorker] ${useAI ? 'IA | ' : ''}Encolado mensaje para ${prospect.name} (${sent}/${toSend.length})`);
