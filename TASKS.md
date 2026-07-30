@@ -16,11 +16,10 @@
 - [] en la seccion de mensajes implementar que se pueda enviar imagenes
 
 ## En progreso
-- [] modificar mensaje generado por IA para que sea mas largo y mas completo, que tenga mas informacion
-   - [] debe incluir nuestro sitio web
-
 
 ## Finalizado
+- [x] modificar mensaje generado por IA para que sea mas largo y mas completo, que tenga mas informacion
+   - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
 - [x] verificar conexion a whatsapp, no esta arrogando qr para vincular whatsapp — fixed: .catch() roto, reorden loggedOut, deteccion 405, rotación browser, endpoint/boton reset
 - [x] los boton de las modales deben ir a la derecha, siempre el boton de accion importante debe ir a la derecha, y el boton de cancelar a la izquierda
 - [x] vamos a crear ua skill del diseño para que se use al momento de diseñar la aplicacion, para que se mantenga un estilo uniforme en toda la aplicacion
