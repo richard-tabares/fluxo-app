@@ -55,26 +55,31 @@ export class OpenAIIntegration {
   }
 
   async generateMessage(prospectData, template, tone = 'professional') {
-    const prompt = `Eres un asistente de ventas B2B. Genera un mensaje de WhatsApp personalizado y natural para un prospecto.
+    const businessName = prospectData.business_name || prospectData.name || 'cliente';
+    const toneLabel = tone === 'professional' ? 'Profesional pero amigable' : tone === 'casual' ? 'Casual y cercano' : 'Formal';
 
-Datos del prospecto:
-- Negocio: ${prospectData.business_name || prospectData.name || 'cliente'}
-- Ubicación: ${prospectData.address || ''}
-- Fuente: ${prospectData.source || ''}
+    const prompt = `Genera una variación de un mensaje de ventas para WhatsApp.
 
-Template base: "${template}"
+DATOS DEL LEAD:
+- Nombre del Negocio: "${businessName}"
+- Sitio Web de Bykor: "https://bykor.co"
 
-Tono: ${tone === 'professional' ? 'Profesional pero amigable' : tone === 'casual' ? 'Casual y cercano' : 'Formal'}
+ESTRUCTURA QUE DEBE TENER EL MENSAJE:
+1. Saludo natural mencionando que escribes de Bykor.
+2. Mención directa de su negocio (${businessName}) y cómo el sistema POS agiliza sus ventas, inventario y genera reportes dinámicos.
+3. Mención breve para ver más servicios/productos en la web (https://bykor.co).
+4. Pregunta final abierta (CTA) para iniciar conversación.
+
+Tono: ${toneLabel}
 
 Reglas:
-- Máximo 200 caracteres
 - Personaliza con el nombre del negocio del prospecto
 - No suenes a spam
-- Incluye una pregunta al final para incentivar respuesta
-- Varía la estructura respecto al template base
+- Varía los sinónimos, la apertura y el cierre para que sea un texto único
 - No uses emojis
+- Separa los párrafos con saltos de línea para que no sea texto corrido
 
-Responde SOLO con el mensaje, sin introducción.`;
+Retorna SOLO el texto final del mensaje sin comillas ni explicaciones.`;
 
     const content = await this._callWithRetry({
       model: 'deepseek-v4-flash',
@@ -82,7 +87,7 @@ Responde SOLO con el mensaje, sin introducción.`;
         { role: 'system', content: 'Eres un copywriter de ventas B2B experto en mensajes de WhatsApp.' },
         { role: 'user', content: prompt },
       ],
-      max_tokens: 1000,
+      max_tokens: 5000,
       temperature: 0.8,
     });
 
@@ -131,16 +136,22 @@ Solo responde con el JSON, sin explicaciones.`;
     const toneLabel = tone === 'professional' ? 'Profesional pero amigable' : tone === 'casual' ? 'Casual y cercano' : 'Formal';
     const prompt = `Eres un copywriter de ventas B2B. Genera un template de mensaje de WhatsApp para una campaña de prospección.
 
+ESTRUCTURA QUE DEBE TENER EL TEMPLATE:
+1. Saludo natural mencionando que escribes de Bykor.
+2. Mención directa de su negocio ({{business_name}}) y cómo el sistema POS agiliza sus ventas, inventario y genera reportes dinámicos.
+3. Mención breve para ver más servicios/productos en la web (https://bykor.co).
+4. Pregunta final abierta (CTA) para iniciar conversación.
+
 Instrucciones del usuario: "${instructions}"
 
 Tono: ${toneLabel}
 
 Reglas:
 - El template DEBE incluir el placeholder {{business_name}} donde corresponda. No uses {{name}} ni {{location}}
-- Máximo 300 caracteres
 - Debe sonar natural, no a spam
-- Incluye una pregunta al final para incentivar respuesta
+- Varía los sinónimos, la apertura y el cierre para que sea un texto único
 - No uses emojis
+- Separa los párrafos con saltos de línea para que no sea texto corrido
 - Responde SOLO con el template, sin introducción ni etiquetas`;
 
     const content = await this._callWithRetry({
@@ -149,7 +160,7 @@ Reglas:
         { role: 'system', content: 'Eres un copywriter de ventas B2B experto en mensajes de WhatsApp.' },
         { role: 'user', content: prompt },
       ],
-      max_tokens: 1000,
+      max_tokens: 5000,
       temperature: 0.8,
     });
 
