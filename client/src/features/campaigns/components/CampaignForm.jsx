@@ -266,11 +266,11 @@ export function CampaignForm({ initial, onSave }) {
           <p className="text-sm text-slate-400 italic">Guarda la campaña primero para agregar imágenes.</p>
         ) : (
           <div className="flex flex-wrap gap-3">
-            {form.images.map((img, i) => (
+            {form.images.map((url, i) => (
               <div key={i} className="relative group">
                 <img
-                  src={img.url}
-                  alt={img.name}
+                  src={url}
+                  alt={`Imagen ${i + 1}`}
                   className="w-24 h-24 object-cover rounded-lg border border-slate-200"
                 />
                 <button

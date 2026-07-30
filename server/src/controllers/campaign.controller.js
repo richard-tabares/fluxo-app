@@ -120,7 +120,7 @@ export class CampaignController {
       const campaign = await campaignService.findById(req.params.id);
       const image = await storageService.uploadImage(req.file);
 
-      const images = [...(campaign.images || []), image];
+      const images = [...(campaign.images || []), image.url];
       await campaignService.update(req.params.id, { images });
 
       res.json({ images });
@@ -140,7 +140,7 @@ export class CampaignController {
       }
 
       const removed = images[index];
-      await storageService.deleteImage(removed.url);
+      await storageService.deleteImage(removed);
 
       images.splice(index, 1);
       await campaignService.update(req.params.id, { images });

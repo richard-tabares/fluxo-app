@@ -48,13 +48,14 @@ const worker = new Worker('message-queue', async (job) => {
       campaign_id: prospect.campaign_id,
       direction: 'outbound',
       content,
+      images,
       status: MESSAGE_STATUS.PENDING,
       ai_generated: true,
     });
 
     let imageBuffers = [];
     if (images.length > 0) {
-      imageBuffers = await Promise.all(images.map(img => fetchImageBuffer(img.url)));
+      imageBuffers = await Promise.all(images.map(url => fetchImageBuffer(url)));
     }
 
     const result = await whatsappSessionService.sendMessage(prospect.phone, content, sessionId, imageBuffers);

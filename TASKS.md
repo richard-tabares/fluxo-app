@@ -3,13 +3,22 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
+- [] ajuste en la seccion campaña:
+   - [] agregar filtro en la pestaña leads tipo pildoras con los estadods de leads, nuevo, contactado, respondieron etc.
+   - [] agrega en la campaña algun estado de envio de mensaje, indicado cuantos mensaje se han enviado y cuantos faltan, porque actualmente no se sabe el estado de envi de los mensajes
+- [] Ajuste en la seccion mensajes:
+   - [] las conversaciones con el mensaje mas reciente va ordenada desde arriba, debe ir arriba
+   - [] acutalmente para ver alguna conversacion nueva debo actualiza la pagina, necesito que cada que que entre una conversacio nueva se actualice el listado de conversaciones, asi como se hace con mensajes
+   - [] implementamos mensajes no leidos, se deben resalta en negrita un circulo al al final de la card de la conversacion indicando que no se ha leido y una se da clic debe marcarse como leida
+   - [] a la coversacion vamos a adicionar el mismo menu de tres puntos que adicionamos a los mensaje, cuando se de clic de abrir un menu, en este caso con la opcion eliminar y esta opcion implemente esta nueva funcionalidad de borrar conversacion e imagebes asociadas
 
 ## En progreso
-- [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
-   - [] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
-   - [] tambien adicionamos una validacion para que no se cargue un leads que ya exista
+- [] al momento de enviar mensajes a travez del boton de enviar mensajes a prospectos dentro de cada campaña, la imagenes adjuntadas al mensaje no estan quedan ligadas al mensaje, aunque la imagen llega al usuario, por lo tanto en mensajes no se ven, revisa cuidadosamente
 
 ## Finalizado
+- [x] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
+   - [x] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
+   - [x] tambien adicionamos una validacion para que no se cargue un leads que ya exista
 - [x] en la creacion de campaña vamos a agregar volver arriba y debe volver a listado campañas
 - [x] cuando entro a editar la campaña y doy en cancelar o volver me esta llevando a lista de campañas, debe llevarme a la pagina de la campaña en la que estaba
 - [x] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
