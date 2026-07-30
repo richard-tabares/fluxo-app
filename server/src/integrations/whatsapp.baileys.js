@@ -1,4 +1,4 @@
-import { makeWASocket, DisconnectReason } from '@whiskeysockets/baileys';
+import { makeWASocket, DisconnectReason, Browsers } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { Boom } from '@hapi/boom';
 import { supabaseAdmin } from '../config/supabase.js';
@@ -16,15 +16,19 @@ export class WhatsAppBaileys {
     this.sock = null;
     this.connected = false;
     this.reconnectAttempts = 0;
+    this.everOpened = false;
   }
 
   async connect() {
     if (connections.has(this.sessionId)) {
       const existing = connections.get(this.sessionId);
-      this.sock = existing.sock;
-      this.store = existing.store;
-      this.connected = existing.connected;
-      return { alreadyConnected: this.connected };
+      if (existing.connected && existing.sock) {
+        this.sock = existing.sock;
+        this.store = existing.store;
+        this.connected = true;
+        return { alreadyConnected: true };
+      }
+      connections.delete(this.sessionId);
     }
 
     const { state, saveCreds } = await useSupabaseAuthState(this.sessionId, this.userId);
@@ -34,7 +38,7 @@ export class WhatsAppBaileys {
     this.sock = makeWASocket({
       auth: state,
       logger,
-      browser: ['Chrome', 'Linux', '130.0.0.0'],
+      browser: Browsers.ubuntu('Chrome'),
       syncFullHistory: false,
       markOnlineOnConnect: true,
       connectTimeoutMs: 120_000,
@@ -70,6 +74,7 @@ export class WhatsAppBaileys {
 
         if (connection === 'open') {
           this.connected = true;
+          this.everOpened = true;
           this.reconnectAttempts = 0;
           const conn = connections.get(this.sessionId);
           if (conn) conn.connected = true;
@@ -88,9 +93,11 @@ export class WhatsAppBaileys {
 
           if (isLoggedOut) {
             console.log('[Baileys] Logged out, clearing session...');
-            await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', this.sessionId).catch(() => {});
             connections.delete(this.sessionId);
             if (cb) cb({ connected: false, error: 'Sesión cerrada desde el teléfono' });
+            try {
+              await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', this.sessionId);
+            } catch (e) { /* si falla el DELETE, el Map ya está limpio */ }
             return;
           }
 
@@ -99,6 +106,17 @@ export class WhatsAppBaileys {
           if (error) {
             const code = error instanceof Boom ? error.output.statusCode : 'unknown';
             console.log(`[Baileys] Connection closed (${code}):`, error.message || error);
+
+            // 405 = registration/connection failure with unregistered creds → no sirve reintentar
+            const isRegistrationFailure = error instanceof Boom && error.output.statusCode === 405;
+            if (isRegistrationFailure) {
+              console.log('[Baileys] Registration failed, clearing session...');
+              try {
+                await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', this.sessionId);
+              } catch (e) { /* ignorar */ }
+              if (cb) cb({ connected: false, error: 'Error de registro con WhatsApp. Intenta conectar nuevamente.' });
+              return;
+            }
           } else {
             console.log('[Baileys] Connection closed');
           }
@@ -112,6 +130,12 @@ export class WhatsAppBaileys {
           }
 
           console.error('[Baileys] Max reconnect attempts reached');
+          // Si nunca se abrió la conexión (sin QR escaneado), las credenciales son inservibles
+          if (!this.everOpened) {
+            try {
+              await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', this.sessionId);
+            } catch (e) { /* ignorar */ }
+          }
           if (cb) cb({ connected: false, error: error?.message || 'Conexión perdida' });
         }
       } catch (err) {
@@ -234,7 +258,9 @@ export class WhatsAppBaileys {
     qrCallbacks.delete(this.sessionId);
     messageCallbacks.delete(this.sessionId);
     connectionCallbacks.delete(this.sessionId);
-    await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', this.sessionId).catch(() => {});
+    try {
+      await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', this.sessionId);
+    } catch (e) { /* ignorar */ }
   }
 
   static getConnection(sessionId = 'default') {

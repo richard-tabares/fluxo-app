@@ -13,5 +13,6 @@ router.post('/connect', controller.connect.bind(controller));
 router.get('/status', controller.status.bind(controller));
 router.post('/send', controller.sendMessage.bind(controller));
 router.post('/disconnect', controller.disconnect.bind(controller));
+router.post('/reset', controller.reset.bind(controller));
 
 export default router;

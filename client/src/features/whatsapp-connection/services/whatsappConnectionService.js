@@ -17,6 +17,11 @@ export async function disconnectWhatsApp() {
   return data;
 }
 
+export async function resetWhatsApp() {
+  const { data } = await api.post(`${BASE}/reset`);
+  return data;
+}
+
 export async function fetchQRStream(sessionId, onQR, onStatus, onError) {
   try {
     const response = await fetch(`/api/whatsapp/session/qr-stream/${sessionId}`);

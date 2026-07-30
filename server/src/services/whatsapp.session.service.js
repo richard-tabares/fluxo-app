@@ -138,6 +138,28 @@ class WhatsAppSessionService {
     }
   }
 
+  async resetByUser(userId) {
+    const sessionId = this.userSessions.get(userId);
+    if (sessionId) {
+      await this.disconnect(sessionId);
+    }
+    try {
+      const session = this.qrStreams.get(sessionId);
+      if (session) this.qrStreams.delete(sessionId);
+      if (this.qrBuffer.has(sessionId)) this.qrBuffer.delete(sessionId);
+    } catch {}
+    try {
+      const { data: existing } = await supabaseAdmin
+        .from('whatsapp_sessions')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (existing) {
+        await supabaseAdmin.from('whatsapp_sessions').delete().eq('id', existing.id);
+      }
+    } catch (e) { /* ignorar */ }
+  }
+
   onMessage(sessionId, callback) {
     const client = this.activeConnections.get(sessionId);
     if (client) client.onMessage(callback);

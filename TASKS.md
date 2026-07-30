@@ -3,8 +3,19 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
+- [] modificar mensaje generado por IA para que sea mas largo y mas completo, que tenga mas informacion
+- [] verificar conexion a whatsapp, no esta arrogando qr para vincular whatsapp, revisar que puede estar pasando
+- [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
+   - [] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
+- [] cuando entro a editar la campaña y doy en cancelar o volver me esta llevando a lista de campañas, debe llevarme a la pagina de la campaña en la que estaba
+- [] agregar imagen al mensaje de IA generado, para que se vea mas atractivo y no solo texto
+
+
 
 ## En progreso
+
+
+
 
 ## Finalizado
 - [x] los boton de las modales deben ir a la derecha, siempre el boton de accion importante debe ir a la derecha, y el boton de cancelar a la izquierda

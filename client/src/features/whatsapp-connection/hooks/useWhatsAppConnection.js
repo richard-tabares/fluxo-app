@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { getStatus, connectWhatsApp, disconnectWhatsApp, fetchQRStream } from '../services/whatsappConnectionService';
+import { getStatus, connectWhatsApp, disconnectWhatsApp, resetWhatsApp, fetchQRStream } from '../services/whatsappConnectionService';
 import { useAuth } from '../../../shared/hooks/useAuth';
 
 export function useWhatsAppConnection() {
@@ -57,5 +57,19 @@ export function useWhatsAppConnection() {
     } catch {}
   }
 
-  return { qr, connected, loading, status, startConnection, disconnect: handleDisconnect, checkStatus };
+  async function handleReset() {
+    setLoading(true);
+    setQr(null);
+    setConnected(false);
+    try {
+      await resetWhatsApp();
+      setStatus('disconnected');
+    } catch {
+      setStatus('error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return { qr, connected, loading, status, startConnection, disconnect: handleDisconnect, reset: handleReset, checkStatus };
 }

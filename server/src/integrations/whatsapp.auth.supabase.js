@@ -21,21 +21,25 @@ export async function useSupabaseAuthState(sessionId, userId) {
 
     const serialized = JSON.parse(JSON.stringify(creds, BufferJSON.replacer));
 
-    await supabaseAdmin
-      .from('whatsapp_sessions')
-      .insert({
-        id: sessionId,
-        user_id: userId,
-        creds: serialized,
-        keys: {},
-      });
+    try {
+      await supabaseAdmin
+        .from('whatsapp_sessions')
+        .insert({
+          id: sessionId,
+          user_id: userId,
+          creds: serialized,
+          keys: {},
+        });
+    } catch (e) { /* ignorar */ }
   }
 
   const persistKeys = async () => {
-    await supabaseAdmin
-      .from('whatsapp_sessions')
-      .update({ keys: keysData, updated_at: new Date().toISOString() })
-      .eq('id', sessionId);
+    try {
+      await supabaseAdmin
+        .from('whatsapp_sessions')
+        .update({ keys: keysData, updated_at: new Date().toISOString() })
+        .eq('id', sessionId);
+    } catch (e) { /* ignorar */ }
   };
 
   const keyStore = {
@@ -69,14 +73,16 @@ export async function useSupabaseAuthState(sessionId, userId) {
 
   const saveCreds = async () => {
     const serialized = JSON.parse(JSON.stringify(creds, BufferJSON.replacer));
-    await supabaseAdmin
-      .from('whatsapp_sessions')
-      .update({
-        creds: serialized,
-        keys: keysData,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', sessionId);
+    try {
+      await supabaseAdmin
+        .from('whatsapp_sessions')
+        .update({
+          creds: serialized,
+          keys: keysData,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', sessionId);
+    } catch (e) { /* ignorar */ }
   };
 
   return { state: { creds, keys: keyStore }, saveCreds };

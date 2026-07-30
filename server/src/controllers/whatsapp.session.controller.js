@@ -69,4 +69,14 @@ export class WhatsAppSessionController {
       next(error);
     }
   }
+
+  async reset(req, res, next) {
+    try {
+      const userId = req.user?.id || 'default';
+      await whatsappSessionService.resetByUser(userId);
+      res.json({ message: 'Sesión de WhatsApp restablecida' });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
