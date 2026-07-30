@@ -3,15 +3,16 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
+
 - [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
    - [] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
    - [] tambien adicionamos una validacion para que no se cargue un leads que ya exista
-- [] cuando entro a editar la campaña y doy en cancelar o volver me esta llevando a lista de campañas, debe llevarme a la pagina de la campaña en la que estaba
 
 ## En progreso
-- [] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
+- [] cuando entro a editar la campaña y doy en cancelar o volver me esta llevando a lista de campañas, debe llevarme a la pagina de la campaña en la que estaba
 
 ## Finalizado
+- [x] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
 - [x] en la seccion de mensaje hacemos los siguientes cambios:
    - [x] adicionar campos de busqueda en la seccion de mensajes
    - [x] debajo del campos de busque adiciones pildoras para filtrar por campañas

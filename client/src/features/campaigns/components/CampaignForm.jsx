@@ -372,7 +372,7 @@ export function CampaignForm({ initial, onSave }) {
         <Button type="submit" disabled={saving}>
           {saving ? 'Guardando...' : <><Save className="w-4 h-4" /> {initial ? 'Actualizar campaña' : 'Crear campaña'}</>}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => navigate('/campaigns')}>
+        <Button type="button" variant="secondary" onClick={() => navigate(initial?.id ? `/campaigns/${initial.id}` : '/campaigns')}>
           <X className="w-4 h-4" /> Cancelar
         </Button>
       </div>
