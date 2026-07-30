@@ -15,8 +15,8 @@ export function MainLayout() {
   return (
     <div className="flex h-screen bg-slate-50">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
-        <div className={`${isMessagesRoute ? 'p-0 max-w-full' : 'p-6 lg:p-8 max-w-7xl mx-auto'}`}>
+      <main className={`flex-1 ${isMessagesRoute ? 'overflow-hidden' : 'overflow-y-auto'}`}>
+        <div className={`${isMessagesRoute ? 'p-0 max-w-full h-full' : 'p-6 lg:p-8 max-w-7xl mx-auto'}`}>
           <Outlet />
         </div>
       </main>
