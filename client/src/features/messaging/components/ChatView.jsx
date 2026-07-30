@@ -3,7 +3,7 @@ import { Button } from '../../../shared/components/Button';
 import { MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
 import { generateAIMessage, uploadImage } from '../services/messageService';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { MessageCircle, Sparkles, Send, Image as ImageIcon, Paperclip, X, Loader2 } from 'lucide-react';
+import { MessageCircle, Sparkles, Send, Image as ImageIcon, Paperclip, MoreVertical, Trash2, X, Loader2 } from 'lucide-react';
 import { ImageViewer } from '../../../shared/components/ImageViewer';
 
 function formatTime(msg) {
@@ -20,7 +20,7 @@ function formatTime(msg) {
   return `${date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} ${time}`;
 }
 
-export const ChatView = memo(function ChatView({ messages, onSend, prospectName, prospectId, prospectCampaignName }) {
+export const ChatView = memo(function ChatView({ messages, onSend, onDelete, prospectName, prospectId, prospectCampaignName }) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [tone, setTone] = useState('professional');
@@ -30,6 +30,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
   const [uploadingImage, setUploadingImage] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [menuMessageId, setMenuMessageId] = useState(null);
   const fileInputRef = useRef(null);
   const scrollRef = useRef(null);
   const attachRef = useRef(null);
@@ -50,6 +51,16 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    function handleClick() {
+      if (menuMessageId) setMenuMessageId(null);
+    }
+    if (menuMessageId) {
+      document.addEventListener('click', handleClick, { once: true });
+      return () => document.removeEventListener('click', handleClick);
+    }
+  }, [menuMessageId]);
 
   async function handleImprove() {
     if (!prospectId) return;
@@ -126,7 +137,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
   }
 
   return (
-    <div className="flex flex-col h-[600px] bg-white rounded-xl shadow-sm border border-slate-200">
+    <div className="flex flex-col flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200">
       {prospectName && (
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 rounded-t-xl flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
@@ -148,13 +159,43 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
         )}
         {messages.map(msg => (
           <div key={msg.id} className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-[70%] px-4 py-2.5 text-sm leading-relaxed ${
-                msg.direction === 'outbound'
-                  ? 'bg-gradient-to-br from-violet-600 to-violet-700 text-white rounded-2xl rounded-br-sm'
-                  : 'bg-slate-100 text-slate-900 rounded-2xl rounded-bl-sm'
-              }`}
-            >
+            <div className="max-w-[70%]">
+              <div
+                className={`relative group px-4 py-2.5 text-sm leading-relaxed ${
+                  msg.direction === 'outbound'
+                    ? 'bg-gradient-to-br from-violet-600 to-violet-700 text-white rounded-2xl rounded-br-sm'
+                    : 'bg-slate-100 text-slate-900 rounded-2xl rounded-bl-sm'
+                }`}
+              >
+              {onDelete && (
+                <div className="absolute top-1 right-1 z-10 hidden group-hover:block">
+                  <button
+                    type="button"
+                    onClick={() => setMenuMessageId(menuMessageId === msg.id ? null : msg.id)}
+                    className="p-0.5 text-white/70 hover:text-white transition-colors rounded hover:bg-black/20"
+                  >
+                    <MoreVertical className="w-5 h-5" />
+                  </button>
+                  {menuMessageId === msg.id && (
+                    <div className="absolute top-6 right-0 bg-white rounded-xl shadow-xl border border-slate-200 py-1 min-w-[140px] z-20 animate-fade-in">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setMenuMessageId(null);
+                          try {
+                            await onDelete(msg.id);
+                          } catch (err) {
+                            addToast('Error al eliminar mensaje: ' + (err.response?.data?.error || err.message), 'error');
+                          }
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-rose-600 hover:bg-rose-50 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" /> Eliminar
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
               {msg.images?.length > 0 && (
                 <div className={`flex flex-wrap gap-1.5 ${msg.content ? 'mb-2' : ''}`}>
                   {msg.images.map((url, i) => (
@@ -172,6 +213,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
                   </span>
                 )}
               </p>
+            </div>
             </div>
           </div>
         ))}

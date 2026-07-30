@@ -43,3 +43,8 @@ export async function analyzeResponse(prospectId, message) {
   const { data } = await api.post('/ai/analyze-response', { prospectId, message });
   return data;
 }
+
+export async function deleteMessage(messageId) {
+  const { data } = await api.delete(`/messages/${messageId}`);
+  return data;
+}

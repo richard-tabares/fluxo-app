@@ -78,6 +78,14 @@ export class MessageRepository {
     return data;
   }
 
+  async delete(id) {
+    const { error } = await supabaseAdmin
+      .from('messages')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
+  }
+
   async countByCampaignSince(campaignId, since) {
     const { count, error } = await supabaseAdmin
       .from('messages')

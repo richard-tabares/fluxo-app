@@ -3,9 +3,9 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
-- [] adicionar funcion para que se pueda eliminar imagenes en el chat, en cada mensaje cuando pase el mouse encima debe mostrar los tres punto de mas opciones para ir agregando funcionalidades, en este caso implementamos porder eliminar el mensaje junto con su imagen
+- [] adicionar campos de busqueda en la seccion de mensajes
 - [] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
-- [] incluior google searh console
+- [] incluir google searh console
 - [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
    - [] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
    - [] tambien adicionamos una validacion para que no se cargue un leads que ya exista
@@ -15,6 +15,8 @@
 
 ## Finalizado
 - [x] modificar mensaje generado por IA para que sea mas largo y mas completo, que tenga mas informacion
+   - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
+- [x] adicionar funcion para que se pueda eliminar imagenes en el chat, en cada mensaje cuando pase el mouse encima debe mostrar los tres punto de mas opciones para ir agregando funcionalidades, en este caso implementamos porder eliminar el mensaje junto con su imagen
    - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
 - [x] agregar imagen al mensaje de IA generado, para que se vea mas atractivo y no solo texto
    - [x] debe dar la opcion para cargar la imagen, esta se debe guardar en supabase y luego se debe mostrar en el mensaje generado por IA — múltiples imágenes, galería con upload/delete, Supabase Storage

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getConversation, sendMessage } from '../services/messageService';
+import { getConversation, sendMessage, deleteMessage } from '../services/messageService';
 import { supabase } from '../../../shared/services/supabase';
 
 export const useConversationStore = create((set, get) => ({
@@ -80,6 +80,26 @@ export const useConversationStore = create((set, get) => ({
           });
         },
       )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'messages',
+          filter: `prospect_id=eq.${prospectId}`,
+        },
+        (payload) => {
+          set((s) => {
+            const msgs = s.conversations[prospectId] || [];
+            return {
+              conversations: {
+                ...s.conversations,
+                [prospectId]: msgs.filter((m) => m.id !== payload.old.id),
+              },
+            };
+          });
+        },
+      )
       .subscribe();
 
     set({ activeChannel: channel });
@@ -136,6 +156,29 @@ export const useConversationStore = create((set, get) => ({
         }
         return { conversations: { ...s.conversations, [prospectId]: filtered } };
       });
+      throw err;
+    }
+  },
+
+  deleteMessage: async (id, prospectId) => {
+    const previous = get().conversations[prospectId] || [];
+
+    set((s) => ({
+      conversations: {
+        ...s.conversations,
+        [prospectId]: (s.conversations[prospectId] || []).filter((m) => m.id !== id),
+      },
+    }));
+
+    try {
+      await deleteMessage(id);
+    } catch (err) {
+      set((s) => ({
+        conversations: {
+          ...s.conversations,
+          [prospectId]: previous,
+        },
+      }));
       throw err;
     }
   },

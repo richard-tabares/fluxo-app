@@ -21,7 +21,11 @@ export function useConversation(prospectId) {
     await sendMessage(prospectId, content, aiGenerated, images);
   }, [prospectId, sendMessage]);
 
+  const remove = useCallback(async (messageId) => {
+    await useConversationStore.getState().deleteMessage(messageId, prospectId);
+  }, [prospectId]);
+
   const refresh = useCallback(() => fetchConversation(prospectId), [prospectId, fetchConversation]);
 
-  return { messages, loading, send, refresh };
+  return { messages, loading, send, remove, refresh };
 }

@@ -10,7 +10,7 @@ export function ConversationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const prospectId = searchParams.get('prospect');
-  const { messages, loading, send } = useConversation(prospectId);
+  const { messages, loading, send, remove } = useConversation(prospectId);
   const [leads, setLeads] = useState([]);
 
   useEffect(() => {
@@ -20,16 +20,14 @@ export function ConversationPage() {
   const prospect = leads.find(l => l.id === prospectId);
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">Mensajes</h1>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-          <div className="flex items-center justify-between mb-3">
+    <div className="h-full flex flex-col">
+      <div className="flex-1 flex min-h-0">
+        <div className="w-80 shrink-0 bg-white border-r border-slate-200 flex flex-col">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
             <h3 className="font-semibold text-slate-900">Prospectos</h3>
             <span className="text-xs text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{leads.length}</span>
           </div>
-          <div className="space-y-1 max-h-[500px] overflow-y-auto">
+          <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
             {leads.map(lead => (
               <button
                 key={lead.id}
@@ -52,30 +50,30 @@ export function ConversationPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-3">
+        <div className="flex-1 flex min-h-0">
           {prospectId ? (
-            <div className="space-y-4">
-              {loading ? (
-                <LoadingSpinner />
-              ) : (
-                <ChatView
-                  messages={messages}
-                  onSend={send}
-                  prospectName={prospect?.business_name || prospect?.name}
-                  prospectId={prospectId}
-                  prospectCampaignName={prospect?.campaigns?.name}
-                />
-              )}
-            </div>
+            loading ? (
+              <LoadingSpinner />
+            ) : (
+              <ChatView
+                messages={messages}
+                onSend={send}
+                onDelete={remove}
+                prospectName={prospect?.business_name || prospect?.name}
+                prospectId={prospectId}
+                prospectCampaignName={prospect?.campaigns?.name}
+              />
+            )
           ) : (
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
-              <MessageCircle className="w-14 h-14 mx-auto mb-4 text-slate-300" />
-              <p className="text-slate-500">Selecciona un prospecto de la lista para ver su conversación</p>
+            <div className="flex-1 bg-white flex items-center justify-center">
+              <div className="text-center">
+                <MessageCircle className="w-14 h-14 mx-auto mb-4 text-slate-300" />
+                <p className="text-slate-500">Selecciona un prospecto de la lista para ver su conversación</p>
+              </div>
             </div>
           )}
         </div>
       </div>
-
     </div>
   );
 }

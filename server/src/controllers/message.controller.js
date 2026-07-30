@@ -1,10 +1,12 @@
 import { MessageService } from '../services/message.service.js';
 import { MessageRepository } from '../repositories/message.repository.js';
+import { StorageService } from '../services/storage.service.js';
 import { whatsappSessionService } from '../services/whatsapp.session.service.js';
 import { addMessageJob } from '../queues/index.js';
 
 const messageService = new MessageService();
 const messageRepo = new MessageRepository();
+const storageService = new StorageService();
 
 export class MessageController {
   async send(req, res, next) {
@@ -41,6 +43,23 @@ export class MessageController {
           console.error(`[sendBulk] Error queueing ${prospectId}:`, error.message);
         }
       }
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async delete(req, res, next) {
+    try {
+      const message = await messageRepo.findById(req.params.id);
+      if (!message) return res.status(404).json({ message: 'Mensaje no encontrado' });
+
+      const images = message.images || [];
+      for (const url of images) {
+        try { await storageService.deleteImage(url); } catch (e) { /* ignorar fallo de storage */ }
+      }
+
+      await messageRepo.delete(req.params.id);
+      res.json({ success: true });
     } catch (error) {
       next(error);
     }
