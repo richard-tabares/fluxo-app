@@ -155,7 +155,7 @@ export function CampaignForm({ initial, onSave }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+    <form onSubmit={handleSubmit} className="space-y-8">
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
         <h3 className="font-semibold text-slate-900 flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />
