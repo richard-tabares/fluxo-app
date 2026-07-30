@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, memo } from 'react';
 import { Button } from '../../../shared/components/Button';
 import { MESSAGE_STATUS_LABELS } from '../../../shared/utils/constants';
-import { generateAIMessage } from '../services/messageService';
+import { generateAIMessage, uploadImage } from '../services/messageService';
 import { useUIStore } from '../../../shared/stores/uiStore';
-import { MessageCircle, Sparkles, Send } from 'lucide-react';
+import { MessageCircle, Sparkles, Send, Image as ImageIcon, Paperclip, X, Loader2 } from 'lucide-react';
+import { ImageViewer } from '../../../shared/components/ImageViewer';
 
 function formatTime(msg) {
   const date = new Date(msg.direction === 'outbound' ? (msg.sent_at || msg.created_at) : msg.created_at);
@@ -25,7 +26,13 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
   const [tone, setTone] = useState('professional');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiGenerated, setAiGenerated] = useState(false);
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [previewImage, setPreviewImage] = useState(null);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const fileInputRef = useRef(null);
   const scrollRef = useRef(null);
+  const attachRef = useRef(null);
   const addToast = useUIStore((s) => s.addToast);
 
   useEffect(() => {
@@ -33,6 +40,16 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (attachRef.current && !attachRef.current.contains(e.target)) {
+        setShowAttachMenu(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   async function handleImprove() {
     if (!prospectId) return;
@@ -59,14 +76,48 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
     if (aiGenerated) setAiGenerated(false);
   }
 
+  async function handleSelectImages(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setUploadingImage(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) {
+          addToast(`${file.name} no es una imagen`, 'error');
+          continue;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          addToast(`${file.name} supera los 10MB`, 'error');
+          continue;
+        }
+        const result = await uploadImage(file);
+        uploaded.push(result.url);
+      }
+      setSelectedImages(prev => [...prev, ...uploaded]);
+      if (uploaded.length > 0) addToast(`${uploaded.length} imagen(es) subida(s)`, 'success');
+    } catch (err) {
+      addToast('Error al subir imagen: ' + (err.response?.data?.error || err.message), 'error');
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  function handleRemoveImage(index) {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
+  }
+
   async function handleSend(e) {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() && selectedImages.length === 0) return;
     setSending(true);
     try {
-      await onSend(input, aiGenerated);
+      await onSend(input, aiGenerated, selectedImages);
       setInput('');
       setAiGenerated(false);
+      setSelectedImages([]);
     } catch (err) {
       addToast('Error al enviar: ' + (err.response?.data?.error || err.message), 'error');
     } finally {
@@ -104,7 +155,14 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
                   : 'bg-slate-100 text-slate-900 rounded-2xl rounded-bl-sm'
               }`}
             >
-              <p>{msg.content}</p>
+              {msg.images?.length > 0 && (
+                <div className={`flex flex-wrap gap-1.5 ${msg.content ? 'mb-2' : ''}`}>
+                  {msg.images.map((url, i) => (
+                    <img key={i} src={url} alt="" onClick={() => setPreviewImage(url)} className="max-w-full rounded-lg max-h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity" />
+                  ))}
+                </div>
+              )}
+              {msg.content && <p>{msg.content}</p>}
               <p className={`text-xs mt-1.5 flex items-center gap-1.5 ${msg.direction === 'outbound' ? 'text-violet-200' : 'text-slate-400'}`}>
                 <span>{formatTime(msg)}</span>
                 {msg.direction === 'outbound' && msg.status && (
@@ -120,15 +178,61 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
       </div>
 
       <form onSubmit={handleSend} className="border-t border-slate-200 p-4 space-y-2 bg-slate-50/50 rounded-b-xl">
-        <textarea
+        {selectedImages.length > 0 && (
+          <div className="flex flex-wrap gap-2 pb-2">
+            {selectedImages.map((url, i) => (
+              <div key={i} className="relative group">
+                <img src={url} alt="" className="w-16 h-16 object-cover rounded-lg border border-slate-200" />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage(i)}
+                  className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity shadow"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <input
+          type="text"
           value={input}
           onChange={handleInputChange}
-          className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none text-sm resize-none transition-shadow"
-          rows={2}
+          className="w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none text-sm transition-shadow"
           placeholder="Escribe un mensaje..."
           disabled={sending}
         />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={handleSelectImages}
+          className="hidden"
+          disabled={uploadingImage}
+        />
         <div className="flex items-center gap-2">
+          <div ref={attachRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setShowAttachMenu(!showAttachMenu)}
+              disabled={sending}
+              className="p-2 text-slate-400 hover:text-violet-600 transition-colors disabled:opacity-50"
+            >
+              {uploadingImage ? <Loader2 className="w-5 h-5 animate-spin" /> : <Paperclip className="w-5 h-5" />}
+            </button>
+            {showAttachMenu && (
+              <div className="absolute bottom-full left-0 mb-2 bg-white rounded-xl shadow-xl border border-slate-200 py-1 min-w-[160px] z-10 animate-fade-in">
+                <button
+                  type="button"
+                  onClick={() => { fileInputRef.current?.click(); setShowAttachMenu(false); }}
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                >
+                  <ImageIcon className="w-4 h-4" /> Imagen
+                </button>
+              </div>
+            )}
+          </div>
           <Button size="sm" variant="secondary" onClick={handleImprove} disabled={aiLoading || !prospectId} type="button">
             {aiLoading ? 'Mejorando...' : <><Sparkles className="w-4 h-4" /> Mejorar</>}
           </Button>
@@ -142,11 +246,12 @@ export const ChatView = memo(function ChatView({ messages, onSend, prospectName,
             <option value="formal">Formal</option>
           </select>
           <div className="flex-1" />
-          <Button type="submit" size="sm" disabled={sending || !input.trim()}>
+          <Button type="submit" size="sm" disabled={sending || (!input.trim() && selectedImages.length === 0)}>
             {sending ? 'Enviando...' : <><Send className="w-4 h-4" /> Enviar</>}
           </Button>
         </div>
       </form>
+      {previewImage && <ImageViewer imageUrl={previewImage} onClose={() => setPreviewImage(null)} />}
     </div>
   );
 });

@@ -11,7 +11,7 @@ router.use(authenticate);
 router.post('/send', validate({
   body: {
     prospect_id: { required: true, type: 'string' },
-    content: { required: true, type: 'string', minLength: 1 },
+    content: { type: 'string' },
   },
 }), controller.send.bind(controller));
 

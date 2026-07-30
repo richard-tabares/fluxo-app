@@ -1,8 +1,9 @@
-import { makeWASocket, DisconnectReason, Browsers } from '@whiskeysockets/baileys';
+import { makeWASocket, DisconnectReason, Browsers, downloadContentFromMessage } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { Boom } from '@hapi/boom';
 import { supabaseAdmin } from '../config/supabase.js';
 import { useSupabaseAuthState } from './whatsapp.auth.supabase.js';
+import { StorageService } from '../services/storage.service.js';
 
 const connections = new Map();
 const qrCallbacks = new Map();
@@ -171,22 +172,25 @@ export class WhatsAppBaileys {
         if (!msg.key?.remoteJid) continue;
         if (msg.key.fromMe) continue;
 
-        const text = msg.message?.conversation
-          || msg.message?.extendedTextMessage?.text
-          || '';
-        if (!text && !msg.message) continue;
-
         let jid = msg.key.remoteJid;
         if ((jid.endsWith('@lid') || jid.endsWith('@hosted.lid')) && msg.key.remoteJidAlt) {
             jid = msg.key.remoteJidAlt;
         }
         jid = jid.startsWith('status@') ? jid : jid.replace(/:(\d+)@/g, '@');
         const from = jid.split('@')[0];
-        const content = text || JSON.stringify(msg.message);
         const messageId = msg.key.id;
 
         const cb = messageCallbacks.get(this.sessionId);
-        if (cb) {
+        if (!cb) continue;
+
+        if (msg.message?.imageMessage) {
+          this._handleIncomingImage(msg, from, messageId, jid, cb);
+        } else {
+          const text = msg.message?.conversation
+            || msg.message?.extendedTextMessage?.text
+            || '';
+          if (!text && !msg.message) continue;
+          const content = text || JSON.stringify(msg.message);
           cb({
             from,
             content,
@@ -258,6 +262,44 @@ export class WhatsAppBaileys {
 
   onConnectionUpdate(callback) {
     connectionCallbacks.set(this.sessionId, callback);
+  }
+
+  async _handleIncomingImage(msg, from, messageId, jid, cb) {
+    try {
+      const stream = await downloadContentFromMessage(msg.message.imageMessage, 'image');
+      const chunks = [];
+      for await (const chunk of stream) {
+        chunks.push(chunk);
+      }
+      const buffer = Buffer.concat(chunks);
+
+      const storageService = new StorageService();
+      const image = await storageService.uploadImage({
+        originalname: `whatsapp_${messageId}.jpg`,
+        mimetype: msg.message.imageMessage.mimetype || 'image/jpeg',
+        buffer,
+      });
+
+      cb({
+        from,
+        content: msg.message.imageMessage.caption || '',
+        messageId,
+        name: msg.pushName || '',
+        jid,
+        timestamp: msg.messageTimestamp,
+        imageUrl: image.url,
+      });
+    } catch (err) {
+      console.error('[Baileys] Error handling incoming image:', err);
+      cb({
+        from,
+        content: '[Imagen no disponible]',
+        messageId,
+        name: msg.pushName || '',
+        jid,
+        timestamp: msg.messageTimestamp,
+      });
+    }
   }
 
   async disconnect() {

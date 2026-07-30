@@ -1,7 +1,16 @@
 import api from '../../../shared/services/api';
 
-export async function sendMessage(prospectId, content, aiGenerated = false) {
-  const { data } = await api.post('/messages/send', { prospect_id: prospectId, content, ai_generated: aiGenerated });
+export async function sendMessage(prospectId, content, aiGenerated = false, images = []) {
+  const { data } = await api.post('/messages/send', { prospect_id: prospectId, content, ai_generated: aiGenerated, images });
+  return data;
+}
+
+export async function uploadImage(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  const { data } = await api.post('/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return data;
 }
 

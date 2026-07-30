@@ -13,7 +13,14 @@ const conversationRepo = new ConversationRepository();
 const prospectRepo = new ProspectRepository();
 
 export class MessageService {
-  async sendMessage(prospectId, content, sessionId = 'default', aiGenerated = false) {
+  async fetchImageBuffer(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Error fetching image: ${response.statusText}`);
+    const arrayBuffer = await response.arrayBuffer();
+    return Buffer.from(arrayBuffer);
+  }
+
+  async sendMessage(prospectId, content, sessionId = 'default', aiGenerated = false, images = []) {
     const prospect = await prospectRepo.findById(prospectId);
     if (!prospect) throw new Error('Prospecto no encontrado');
     if (!prospect.phone) throw new Error('El prospecto no tiene teléfono');
@@ -23,12 +30,18 @@ export class MessageService {
       campaign_id: prospect.campaign_id,
       direction: MESSAGE_DIRECTION.OUTBOUND,
       content,
+      images,
       status: MESSAGE_STATUS.PENDING,
       ai_generated: aiGenerated,
     });
 
     try {
-      const result = await whatsappSessionService.sendMessage(prospect.phone, content, sessionId);
+      let imageBuffers = [];
+      if (images.length > 0) {
+        imageBuffers = await Promise.all(images.map(url => this.fetchImageBuffer(url)));
+      }
+
+      const result = await whatsappSessionService.sendMessage(prospect.phone, content, sessionId, imageBuffers);
 
       await messageRepo.updateStatus(message.id, MESSAGE_STATUS.SENT, result.waMessageId);
       await prospectRepo.update(prospectId, {
@@ -45,7 +58,7 @@ export class MessageService {
   }
 
   async handleIncomingMessage(payload) {
-    const { from, content, messageId, name, jid } = payload;
+    const { from, content, messageId, name, jid, imageUrl } = payload;
 
     let prospect = null;
 
@@ -97,6 +110,7 @@ export class MessageService {
       campaign_id: prospect.campaign_id,
       direction: MESSAGE_DIRECTION.INBOUND,
       content,
+      images: imageUrl ? [imageUrl] : [],
       status: MESSAGE_STATUS.DELIVERED,
       wa_message_id: messageId,
     });

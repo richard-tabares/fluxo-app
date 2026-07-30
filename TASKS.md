@@ -3,13 +3,13 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
+- [] adicionar funcion para que se pueda eliminar imagenes en el chat, en cada mensaje cuando pase el mouse encima debe mostrar los tres punto de mas opciones para ir agregando funcionalidades, en este caso implementamos porder eliminar el mensaje junto con su imagen
 - [] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
 - [] incluior google searh console
 - [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
    - [] en ambos casos, solo debe cargar leads que tengan telefono valido o sitio web, si no tiene alguno de estos dos datos no debe cargarse el lead
    - [] tambien adicionamos una validacion para que no se cargue un leads que ya exista
 - [] cuando entro a editar la campaña y doy en cancelar o volver me esta llevando a lista de campañas, debe llevarme a la pagina de la campaña en la que estaba
-- [] en la seccion de mensajes implementar que se pueda enviar imagenes
 
 ## En progreso
 
@@ -21,6 +21,11 @@
    - [x] implementar un boton para eliminar la imagen del mensaje generado por IA — icono Trash2 en cada thumbnail
    - [x] esto solo es para el mensaje desde campaña, no para el mensaje de lead — integrado en CampaignWorker → MessageWorker → Baileys
    - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
+- [x] en la seccion de mensajes implementar que se pueda enviar imagenes
+   - [x] upload genérico POST /api/upload con multer
+   - [x] ChatView con botón Paperclip + menú adjuntar + previews + envío de imágenes
+   - [x] render de imágenes en burbujas (outbound e inbound) con lightbox clicable
+   - [x] manejo de imageMessage entrante (descarga + re-subida a Supabase)
 - [x] verificar conexion a whatsapp, no esta arrogando qr para vincular whatsapp — fixed: .catch() roto, reorden loggedOut, deteccion 405, rotación browser, endpoint/boton reset
 - [x] los boton de las modales deben ir a la derecha, siempre el boton de accion importante debe ir a la derecha, y el boton de cancelar a la izquierda
 - [x] vamos a crear ua skill del diseño para que se use al momento de diseñar la aplicacion, para que se mantenga un estilo uniforme en toda la aplicacion

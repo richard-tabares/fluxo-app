@@ -13,6 +13,7 @@ import whatsappSessionRoutes from './routes/whatsapp.session.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
 import placesRoutes from './routes/places.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
 import { errorHandler, notFound } from './middleware/errorHandler.middleware.js';
 import { rateLimiter } from './middleware/rateLimiter.middleware.js';
 
@@ -36,6 +37,7 @@ app.use('/api/whatsapp/session', rateLimiter({ windowMs: 60000, max: 40 }), what
 app.use('/api/ai', rateLimiter({ windowMs: 60000, max: 60 }), aiRoutes);
 app.use('/api/settings', rateLimiter({ windowMs: 60000, max: 40 }), settingsRoutes);
 app.use('/api/places', rateLimiter({ windowMs: 60000, max: 30 }), placesRoutes);
+app.use('/api/upload', rateLimiter({ windowMs: 60000, max: 30 }), uploadRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

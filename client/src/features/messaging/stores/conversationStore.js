@@ -93,7 +93,7 @@ export const useConversationStore = create((set, get) => ({
     }
   },
 
-  send: async (prospectId, content, aiGenerated = false) => {
+  send: async (prospectId, content, aiGenerated = false, images = []) => {
     const optimistic = {
       id: `temp-${Date.now()}`,
       prospect_id: prospectId,
@@ -111,7 +111,7 @@ export const useConversationStore = create((set, get) => ({
     }));
 
     try {
-      const result = await sendMessage(prospectId, content, aiGenerated);
+      const result = await sendMessage(prospectId, content, aiGenerated, images);
       set((s) => ({
         conversations: {
           ...s.conversations,
