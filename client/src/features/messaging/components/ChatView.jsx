@@ -137,9 +137,9 @@ export const ChatView = memo(function ChatView({ messages, onSend, onDelete, pro
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200">
+    <div className="flex flex-col flex-1 min-h-0 bg-white">
       {prospectName && (
-        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 rounded-t-xl flex items-center gap-2">
+        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           <div className="min-w-0">
             <p className="font-medium text-slate-900 truncate">{prospectName}</p>
@@ -168,11 +168,19 @@ export const ChatView = memo(function ChatView({ messages, onSend, onDelete, pro
                 }`}
               >
               {onDelete && (
-                <div className="absolute top-1 right-1 z-10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150">
+                <div className={`absolute top-1 right-1 z-10 transition-all duration-150 ${
+                  menuMessageId === msg.id
+                    ? 'opacity-100 visible'
+                    : 'opacity-0 invisible group-hover:opacity-100 group-hover:visible'
+                }`}>
                   <button
                     type="button"
-                    onClick={() => setMenuMessageId(menuMessageId === msg.id ? null : msg.id)}
-                    className="p-0.5 text-white/70 hover:text-white transition-colors rounded hover:bg-black/20"
+                    onClick={e => { e.stopPropagation(); setMenuMessageId(menuMessageId === msg.id ? null : msg.id); }}
+                    className={`p-0.5 transition-colors rounded ${
+                      msg.direction === 'outbound'
+                        ? 'text-white/70 hover:text-white hover:bg-black/20'
+                        : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200'
+                    }`}
                   >
                     <MoreVertical className="w-5 h-5" />
                   </button>
@@ -219,7 +227,7 @@ export const ChatView = memo(function ChatView({ messages, onSend, onDelete, pro
         ))}
       </div>
 
-      <form onSubmit={handleSend} className="border-t border-slate-200 p-4 space-y-2 bg-slate-50/50 rounded-b-xl">
+      <form onSubmit={handleSend} className="border-t border-slate-200 p-4 space-y-2 bg-slate-50/50">
         {selectedImages.length > 0 && (
           <div className="flex flex-wrap gap-2 pb-2">
             {selectedImages.map((url, i) => (

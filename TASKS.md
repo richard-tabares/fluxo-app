@@ -3,8 +3,6 @@
 ## Nuevas funcionalidad
 
 ## Por hacer
-- [] adicionar campos de busqueda en la seccion de mensajes
-- [] debajo del campos de busque adiciones pildoras para filtrar por campañas
 - [] la seccion de edicion de campaña tambien debe ocupar el ancho del navegador y al centro, revisa la seccion de listado de campañas para que tomes como referencia
 - [] incluir google searh console
 - [] cambios en el cargue masivo de leads y cuando se ejecuta el actor desde el boton de ejecutar busqueda:
@@ -15,6 +13,11 @@
 ## En progreso
 
 ## Finalizado
+- [x] en la seccion de mensaje hacemos los siguientes cambios:
+   - [x] adicionar campos de busqueda en la seccion de mensajes
+   - [x] debajo del campos de busque adiciones pildoras para filtrar por campañas
+   - [x] ajustar el ancho del chat al espacio disponible del navegador en ancho y alto y quitar border rounded al chat, este solo aplica a esta seccion de mensajes, las demas se quedan como estan
+   - [x] habiamos desarrollado una funcion para eliminar mensajes y foto de cada mensaje con un icono de tres puntos, que cuando clico debe abrir un menu con la opcin de eliminar, este menu no esta saliendo, revisa
 - [x] modificar mensaje generado por IA para que sea mas largo y mas completo, que tenga mas informacion
    - [x] debe incluir nuestro sitio web — nuevo prompt con estructura 4 pasos, enlace bykor.co y saltos de línea
 - [x] adicionar funcion para que se pueda eliminar imagenes en el chat, en cada mensaje cuando pase el mouse encima debe mostrar los tres punto de mas opciones para ir agregando funcionalidades, en este caso implementamos porder eliminar el mensaje junto con su imagen
