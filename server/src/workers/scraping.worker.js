@@ -48,10 +48,29 @@ const worker = new Worker('scraping-queue', async (job) => {
       status: 'new',
     }));
 
-    const saved = await prospectRepo.bulkCreate(enriched);
+    const withContact = enriched.filter(p => p.phone || p.website);
+
+    const phones = withContact.map(p => p.phone).filter(Boolean);
+    const existingPhones = phones.length > 0
+      ? await prospectRepo.findExistingPhonesInCampaign(campaignId, phones)
+      : [];
+
+    const existingSet = new Set(existingPhones);
+    const filtered = withContact.filter(p => !p.phone || !existingSet.has(p.phone));
+
+    if (filtered.length === 0) {
+      await campaignRepo.update(campaignId, { status: CAMPAIGN_STATUS.ACTIVE });
+      return { count: 0, campaignId, skipped: { noContact: enriched.length - withContact.length, duplicates: withContact.length } };
+    }
+
+    const saved = await prospectRepo.bulkCreate(filtered);
     await campaignRepo.update(campaignId, { status: CAMPAIGN_STATUS.ACTIVE });
 
-    return { count: saved.length, campaignId };
+    return {
+      count: saved.length,
+      campaignId,
+      skipped: { noContact: enriched.length - withContact.length, duplicates: withContact.length - filtered.length },
+    };
   } catch (error) {
     console.error(`[ScrapingWorker] Error:`, error.message);
     throw error;

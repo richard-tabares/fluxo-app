@@ -118,6 +118,18 @@ export class ProspectRepository {
     return data;
   }
 
+  async findExistingPhonesInCampaign(campaignId, phones) {
+    const validPhones = phones.filter(Boolean);
+    if (validPhones.length === 0) return [];
+    const { data, error } = await supabaseAdmin
+      .from('prospects')
+      .select('phone')
+      .eq('campaign_id', campaignId)
+      .in('phone', validPhones);
+    if (error) throw error;
+    return data.map(p => p.phone);
+  }
+
   async getStatsByCampaign(campaignId) {
     const { data, error } = await supabaseAdmin
       .from('prospects')

@@ -156,3 +156,5 @@ supabase db query --workdir . "SELECT ..."
 - `style(client)`: chat ocupa ancho completo del navegador — `MainLayout.jsx` detecta ruta `/messages` con `useLocation`, aplica `p-0 max-w-full`; `ChatView.jsx` sin `rounded-xl shadow-sm border`
 - `fix(client)`: menú tres puntos en burbujas del chat — visibilidad condicional (no depende solo de `group-hover` cuando el menú está abierto); color del botón según dirección del mensaje (`text-slate-400` para inbound); `e.stopPropagation()` evita cierre inmediato por listener document
 - `style(client)`: formulario de campaña ocupa ancho completo del navegador — eliminar `max-w-2xl` en `CampaignForm.jsx` para que herede el `max-w-7xl mx-auto` de MainLayout, consistente con listado y detalle de campañas
+- `fix(client)`: navegación cancelar en edición de campaña redirige a la página de la campaña — `CampaignForm.jsx` cambia `navigate('/campaigns')` por `navigate(initial?.id ? \`/campaigns/\${initial.id}\` : '/campaigns')`
+- `feat(client)`: botón "← Volver" en `CampaignCreatePage.jsx` que navega a `/campaigns` — mismo patrón que `CampaignEditPage` con icono `ArrowLeft`
